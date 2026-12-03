@@ -10,7 +10,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'card.dart';
-import 'intranet_ip.dart' show copyToClipboard;
 
 /// The tsnet node the core hosts in process: its own tailnet address, then a
 /// line per online peer with a disco-ping latency. Direct paths are tinted
@@ -109,9 +108,6 @@ class _TailscaleStatusCardState extends ConsumerState<TailscaleStatusCard> {
     final peers = enable && snapshot != null
         ? snapshot.peers.where((peer) => peer.online).toList()
         : const <TailscalePeerSnapshot>[];
-    final titleStyle = mobile
-        ? DashboardText.mobileCardTitle(context)
-        : DashboardText.cardTitle(context);
     return DashboardCard(
       semanticLabel: appLocalizations.tailscale,
       child: Column(
@@ -121,24 +117,6 @@ class _TailscaleStatusCardState extends ConsumerState<TailscaleStatusCard> {
           DashboardCardHeader(
             glyph: AppGlyphs.target,
             title: appLocalizations.tailscaleStatusCard,
-            trailing: [
-              if (address != null)
-                Text(
-                  address,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: titleStyle.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              DashboardIconButton(
-                glyph: AppGlyphs.copy,
-                tooltip: appLocalizations.copy,
-                onPressed: address == null
-                    ? null
-                    : () => copyToClipboard(context, address),
-              ),
-            ],
           ),
           if (address == null) ...[
             SizedBox(height: mobile ? 10 : 8),
@@ -151,18 +129,7 @@ class _TailscaleStatusCardState extends ConsumerState<TailscaleStatusCard> {
               ).copyWith(color: colorScheme.onSurfaceVariant),
             ),
           ],
-          if (snapshot != null &&
-              enable &&
-              (snapshot.deviceName.isNotEmpty ||
-                  snapshot.subnetRoutes.isNotEmpty)) ...[
-            const SizedBox(height: 4),
-            Text(
-              snapshot.deviceName,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: DashboardText.unit(context),
-            ),
-          ],
+
           if (peers.isNotEmpty) ...[
             const SizedBox(height: 10),
             for (final peer in peers) ...[

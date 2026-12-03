@@ -7,6 +7,8 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.os.Bundle
+import android.view.View
 import android.widget.RemoteViews
 import com.follow.clash.MainActivity
 import com.follow.clash.R
@@ -17,13 +19,32 @@ class InNOutWidgetProvider : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray,
     ) {
-        val views = buildViews(context)
-        appWidgetIds.forEach { appWidgetManager.updateAppWidget(it, views) }
+        for (id in appWidgetIds) {
+            appWidgetManager.updateAppWidget(id, buildViews(context, widthOf(context, id)))
+        }
+    }
+
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: Bundle,
+    ) {
+        appWidgetManager.updateAppWidget(
+            appWidgetId,
+            buildViews(context, newOptions.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)),
+        )
     }
 
     companion object {
         private const val PREFS = "innout_widget"
         private val DEFAULT_PRIMARY = 0xFFA855F7.toInt()
+        private const val SMALL_MAX_WIDTH_DP = 160
+
+        private fun widthOf(context: Context, id: Int): Int =
+            AppWidgetManager.getInstance(context)
+                .getAppWidgetOptions(id)
+                .getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
 
         fun updateAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
@@ -33,11 +54,12 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             if (ids.isEmpty()) {
                 return
             }
-            val views = buildViews(context)
-            ids.forEach { manager.updateAppWidget(it, views) }
+            for (id in ids) {
+                manager.updateAppWidget(id, buildViews(context, widthOf(context, id)))
+            }
         }
 
-        fun buildViews(context: Context): RemoteViews {
+        fun buildViews(context: Context, widthDp: Int = 0): RemoteViews {
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val vpn = prefs.getBoolean("vpn", false)
             val tailscale = prefs.getBoolean("tailscale", false)
@@ -50,33 +72,24 @@ class InNOutWidgetProvider : AppWidgetProvider() {
                     Configuration.UI_MODE_NIGHT_MASK) ==
                     Configuration.UI_MODE_NIGHT_YES
             }
-            val views = RemoteViews(context.packageName, R.layout.innout_widget)
+            val small = widthDp > 0 && widthDp < SMALL_MAX_WIDTH_DP
+            val layout = if (small) R.layout.innout_widget_small
+            else R.layout.innout_widget_wide
+            val views = RemoteViews(context.packageName, layout)
             views.setInt(
                 R.id.widget_root,
                 "setBackgroundResource",
                 if (night) R.drawable.innout_widget_bg_dark
                 else R.drawable.innout_widget_bg_light,
             )
-            bindTile(
-                views,
-                R.id.vpn_tile,
-                R.id.vpn_icon,
-                R.id.vpn_label,
-                R.id.vpn_state,
-                vpn,
-                primary,
-                night,
-            )
-            bindTile(
-                views,
-                R.id.tailscale_tile,
-                R.id.tailscale_icon,
-                R.id.tailscale_label,
-                R.id.tailscale_state,
-                tailscale,
-                primary,
-                night,
-            )
+            bindTile(views, R.id.tailscale_tile_bg, tailscale, primary)
+            bindTile(views, R.id.vpn_tile_bg, vpn, primary)
+            if (!small) {
+                // Icon and label share one ink so the two halves read as a unit.
+                val labelInk = 0xFF8E8E93.toInt()
+                views.setTextColor(R.id.tailscale_label, labelInk)
+                views.setTextColor(R.id.vpn_label, labelInk)
+            }
             val intent = Intent(context, MainActivity::class.java)
             val pending = PendingIntent.getActivity(
                 context,
@@ -90,28 +103,16 @@ class InNOutWidgetProvider : AppWidgetProvider() {
 
         private fun bindTile(
             views: RemoteViews,
-            tileId: Int,
-            iconId: Int,
-            labelId: Int,
-            stateId: Int,
+            bgId: Int,
             on: Boolean,
             primary: Int,
-            night: Boolean,
         ) {
-            val tileBg = when {
-                on && night -> R.drawable.innout_widget_tile_on_dark
-                on -> R.drawable.innout_widget_tile_on_light
-                night -> R.drawable.innout_widget_tile_off_dark
-                else -> R.drawable.innout_widget_tile_off_light
+            if (on) {
+                views.setViewVisibility(bgId, View.VISIBLE)
+                views.setInt(bgId, "setColorFilter", primary)
+            } else {
+                views.setViewVisibility(bgId, View.GONE)
             }
-            views.setInt(tileId, "setBackgroundResource", tileBg)
-            val ink = if (on) primary else if (night) 0xFFB0B0B0.toInt()
-            else 0xFF6B6B6B.toInt()
-            val labelInk = if (night) 0xFFFAFAFA.toInt() else 0xFF1F1E1E.toInt()
-            views.setTextColor(labelId, labelInk)
-            views.setTextViewText(stateId, if (on) "ON" else "OFF")
-            views.setTextColor(stateId, ink)
-            views.setInt(iconId, "setColorFilter", ink)
         }
     }
 }

@@ -170,7 +170,8 @@ class Bootstrap {
     unawaited(
       _container.read(profilesActionProvider.notifier).autoUpdateProfiles(),
     );
-    unawaited(_container.read(commonActionProvider.notifier).autoCheckUpdate());
+    // InNOut never checks for a new release on its own: the first launch must
+    // not open a version prompt. About -> Check for updates stays manual.
     unawaited(
       autoLaunch?.updateStatus(_container.read(appSettingProvider).autoLaunch),
     );

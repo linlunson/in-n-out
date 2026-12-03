@@ -12,6 +12,7 @@ class WidgetBridge {
     required bool running,
     required String theme,
     required int primary,
+    required int primaryDark,
   }) async {
     try {
       await _channel.invokeMethod<void>('update', {
@@ -20,6 +21,7 @@ class WidgetBridge {
         'running': running,
         'theme': theme,
         'primary': primary,
+        'primaryDark': primaryDark,
       });
     } catch (_) {
       // The widget only exists on Android; a missing channel is not an error.

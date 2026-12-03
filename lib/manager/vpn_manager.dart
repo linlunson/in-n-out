@@ -3,6 +3,8 @@ import 'package:fl_clash/common/widget_bridge.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:material_color_utilities/hct/hct.dart';
+import 'package:material_color_utilities/palettes/tonal_palette.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -57,12 +59,15 @@ class _VpnContainerState extends ConsumerState<VpnManager> {
         : themeMode.name == 'light'
         ? 'light'
         : 'auto';
+    final seed = theme.primaryColor ?? defaultPrimaryColor;
+    final palette = TonalPalette.fromHct(Hct.fromInt(seed));
     WidgetBridge.update(
       vpn: ref.read(vpnSettingProvider).enable,
       tailscale: ref.read(tailscaleSettingProvider).enable,
       running: ref.read(isStartProvider),
       theme: mode,
-      primary: theme.primaryColor ?? defaultPrimaryColor,
+      primary: Color(palette.get(40)).toARGB32(),
+      primaryDark: Color(palette.get(80)).toARGB32(),
     );
   }
 

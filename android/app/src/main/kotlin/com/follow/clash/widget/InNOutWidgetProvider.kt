@@ -64,7 +64,6 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             val vpn = prefs.getBoolean("vpn", false)
             val tailscale = prefs.getBoolean("tailscale", false)
             val theme = prefs.getString("theme", "auto") ?: "auto"
-            val primary = prefs.getInt("primary", DEFAULT_PRIMARY)
             val night = when (theme) {
                 "dark" -> true
                 "light" -> false
@@ -72,6 +71,11 @@ class InNOutWidgetProvider : AppWidgetProvider() {
                     Configuration.UI_MODE_NIGHT_MASK) ==
                     Configuration.UI_MODE_NIGHT_YES
             }
+            // Light and dark accents are the same seed at tone 40 / 80.
+            val primary = prefs.getInt(
+                if (night) "primaryDark" else "primary",
+                DEFAULT_PRIMARY,
+            )
             val small = widthDp > 0 && widthDp < SMALL_MAX_WIDTH_DP
             val layout = if (small) R.layout.innout_widget_small
             else R.layout.innout_widget_wide
@@ -89,6 +93,7 @@ class InNOutWidgetProvider : AppWidgetProvider() {
                 if (small) 0 else R.id.tailscale_label,
                 tailscale,
                 primary,
+                night,
             )
             bindTile(
                 views,
@@ -97,6 +102,7 @@ class InNOutWidgetProvider : AppWidgetProvider() {
                 if (small) 0 else R.id.vpn_label,
                 vpn,
                 primary,
+                night,
             )
             val intent = Intent(context, MainActivity::class.java)
             val pending = PendingIntent.getActivity(
@@ -116,10 +122,11 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             labelId: Int,
             on: Boolean,
             primary: Int,
+            night: Boolean,
         ) {
             // The icon follows the label: white on the filled tile, black on
             // the transparent one.
-            val ink = if (on) 0xFFFFFFFF.toInt() else 0xFF1F1E1E.toInt()
+            val ink = if (on || night) 0xFFFFFFFF.toInt() else 0xFF1F1E1E.toInt()
             views.setInt(iconId, "setColorFilter", ink)
             if (labelId != 0) {
                 views.setTextColor(labelId, ink)

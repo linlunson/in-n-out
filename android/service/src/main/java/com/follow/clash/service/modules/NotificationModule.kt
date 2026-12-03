@@ -43,7 +43,8 @@ private val NotificationParams.extended: ExtendedNotificationParams
         title,
         stopText,
         showStopAction,
-        Core.getSpeedTrafficText(onlyStatisticsProxy),
+        // The shade shows the whole InNOut channel, tailnet included.
+        Core.getSpeedTrafficText(false),
     )
 
 internal class NotificationModule(

@@ -437,7 +437,7 @@ final class SharedStateProvider
   }
 }
 
-String _$sharedStateHash() => r'c78c01097468ec6de887e0c94a9d5432403730a1';
+String _$sharedStateHash() => r'a32c5573ea715916dacd543ae9a24a728223b6e5';
 
 /// Polls the in-process tsnet node over its LocalAPI announcement. The node
 /// starts lazily on the first tailnet-bound dial, so `null` (offline) is the

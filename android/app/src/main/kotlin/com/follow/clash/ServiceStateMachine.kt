@@ -383,7 +383,7 @@ internal class ServiceStateMachine(private val host: ServiceStateHost) {
         )
 
         fun notificationParams(state: SharedState): NotificationParams = NotificationParams(
-            title = state.currentProfileName,
+            title = state.notificationTitle ?: state.currentProfileName,
             stopText = state.stopText,
             onlyStatisticsProxy = state.onlyStatisticsProxy,
             showStopAction = state.showStopAction,

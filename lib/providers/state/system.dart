@@ -188,11 +188,26 @@ SharedState sharedState(Ref ref) {
     ),
   );
   final currentProfileName = currentProfile.label;
+  final tailscaleEnabled = ref.watch(
+    tailscaleSettingProvider.select((state) => state.enable),
+  );
+  final vpnEnabled = ref.watch(
+    vpnSettingProvider.select((state) => state.enable),
+  );
+  final tailscaleName = ref.watch(tailscaleNodeSnapshotProvider).value?.deviceName;
+  final proxyName = _selectedProxyLabel(ref) ?? currentProfileName;
+  final notificationTitle = switch ((tailscaleEnabled, vpnEnabled)) {
+    (true, true) => '${tailscaleName?.isNotEmpty == true ? tailscaleName : 'Tailscale'} · $proxyName',
+    (true, false) => tailscaleName?.isNotEmpty == true ? tailscaleName : 'Tailscale',
+    (false, true) => proxyName,
+    _ => currentProfileName,
+  };
   final selectedMap = currentProfile.selectedMap;
   final onlyStatisticsProxy = appSetting.onlyStatisticsProxy;
   final testUrl = appSetting.testUrl;
   return SharedState(
     currentProfileName: currentProfileName,
+    notificationTitle: notificationTitle,
     onlyStatisticsProxy: onlyStatisticsProxy,
     showStopAction: appSetting.showStopAction,
     stopText: currentAppLocalizations.stop,
@@ -364,4 +379,19 @@ bool suspend(Ref ref) {
   final currentSSID = ref.watch(currentSSIDProvider);
   final excludeSSIDs = ref.watch(excludeSSIDsProvider);
   return excludeSSIDs.contains(currentSSID);
+}
+
+const _builtinOutboundNames = {'DIRECT', 'REJECT', 'REJECT-DROP', 'PASS'};
+
+String? _selectedProxyLabel(Ref ref) {
+  final selectedMap = ref.watch(selectedMapProvider);
+  for (final group in selectedMap.keys) {
+    final name = ref.watch(selectedProxyNameProvider(group));
+    if (name != null &&
+        name.isNotEmpty &&
+        !_builtinOutboundNames.contains(name)) {
+      return name;
+    }
+  }
+  return null;
 }

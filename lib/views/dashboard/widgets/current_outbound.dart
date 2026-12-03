@@ -85,28 +85,42 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard>
             children: [
               Expanded(
                 child: _NodeBlock(
-                  child: _NodeGroup(
-                    name: snapshot?.deviceName,
-                    ip: snapshot?.addresses.firstOrNull,
-                    loading: false,
-                  ),
+                  children: [
+                    _NodeGroup(
+                      name: snapshot?.deviceName,
+                      ip: snapshot?.addresses.firstOrNull,
+                      loading: false,
+                    ),
+                    const SizedBox(height: 10),
+                    _SwitchTile(
+                      glyph: AppGlyphs.target,
+                      title: appLocalizations.tailscale,
+                      tailscale: true,
+                    ),
+                  ],
                 ),
               ),
               Expanded(
                 child: _NodeBlock(
-                  child: _NodeGroup(
-                    name: _proxyName(ref),
-                    ip: ipInfo?.ip,
-                    loading: loading,
-                    failed: failed,
-                    onRetry: () => _refresh(ipInfo?.ip),
-                  ),
+                  children: [
+                    _NodeGroup(
+                      name: _proxyName(ref),
+                      ip: ipInfo?.ip,
+                      loading: loading,
+                      failed: failed,
+                      onRetry: () => _refresh(ipInfo?.ip),
+                    ),
+                    const SizedBox(height: 10),
+                    _SwitchTile(
+                      glyph: AppGlyphs.vpn,
+                      title: appLocalizations.vpnTunTitle,
+                      tailscale: false,
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
-          const _PowerToggles(),
         ],
       ),
     );
@@ -131,9 +145,9 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard>
 /// The light-gray inset block the two node columns sit on, matching the
 /// network-speed sub-cards.
 class _NodeBlock extends StatelessWidget {
-  const _NodeBlock({required this.child});
+  const _NodeBlock({required this.children});
 
-  final Widget child;
+  final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
@@ -141,7 +155,11 @@ class _NodeBlock extends StatelessWidget {
       radius: DashboardCorner.mobileBlock,
       color: DashboardColors.of(context).tone,
       padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 12, 10),
-      child: child,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: children,
+      ),
     );
   }
 }
@@ -196,10 +214,8 @@ class _NodeGroup extends StatelessWidget {
               customBorder: AppShape.xs,
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
-                child: Text(
+                child: DashboardFitText(
                   address,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: ipStyle,
                 ),
               ),
@@ -217,72 +233,56 @@ class _NodeGroup extends StatelessWidget {
   }
 }
 
-/// The two power switches sit at the foot of the status card: the in-process
-/// Tailscale node on the left, the core's VPN/TUN capture on the right.
-class _PowerToggles extends ConsumerWidget {
-  const _PowerToggles();
+/// One power switch at the foot of its node block: a tap flips the feature.
+class _SwitchTile extends ConsumerWidget {
+  const _SwitchTile({
+    required this.glyph,
+    required this.title,
+    required this.tailscale,
+  });
+
+  final Glyph glyph;
+  final String title;
+  final bool tailscale;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final appLocalizations = context.appLocalizations;
-    final vpn = ref.watch(vpnSettingProvider.select((state) => state.enable));
-    final tailscale = ref.watch(
-      tailscaleSettingProvider.select((state) => state.enable),
-    );
-
-    void sync() {
-      final run = ref.read(vpnSettingProvider).enable ||
-          ref.read(tailscaleSettingProvider).enable;
-      ref.invalidate(vpnOptionsProvider);
-      final initialize = run && !ref.read(initProvider);
-      unawaited(
-        globalState.safeRun(
-          () => ref
-              .read(setupActionProvider.notifier)
-              .setRunning(run, initialize: initialize),
-        ),
-      );
-      ref
-          .read(setupActionProvider.notifier)
-          .applyProfileDebounce(force: true);
-    }
-
-    void setVpn(bool value) {
-      ref
-          .read(vpnSettingProvider.notifier)
-          .update((state) => state.copyWith(enable: value));
-      sync();
-    }
-
-    void setTailscale(bool value) {
-      ref
-          .read(tailscaleSettingProvider.notifier)
-          .update((state) => state.copyWith(enable: value));
-      sync();
-    }
-
-    return Row(
-      spacing: 8,
-      children: [
-        Expanded(
-          child: _PowerTile(
-            glyph: AppGlyphs.target,
-            title: appLocalizations.tailscale,
-            value: tailscale,
-            onTap: () => setTailscale(!tailscale),
-          ),
-        ),
-        Expanded(
-          child: _PowerTile(
-            glyph: AppGlyphs.vpn,
-            title: appLocalizations.vpnTunTitle,
-            value: vpn,
-            onTap: () => setVpn(!vpn),
-          ),
-        ),
-      ],
+    final value = tailscale
+        ? ref.watch(tailscaleSettingProvider.select((state) => state.enable))
+        : ref.watch(vpnSettingProvider.select((state) => state.enable));
+    return _PowerTile(
+      glyph: glyph,
+      title: title,
+      value: value,
+      onTap: () {
+        if (tailscale) {
+          ref
+              .read(tailscaleSettingProvider.notifier)
+              .update((state) => state.copyWith(enable: !value));
+        } else {
+          ref
+              .read(vpnSettingProvider.notifier)
+              .update((state) => state.copyWith(enable: !value));
+        }
+        _syncPower(ref);
+      },
     );
   }
+}
+
+void _syncPower(WidgetRef ref) {
+  final run = ref.read(vpnSettingProvider).enable ||
+      ref.read(tailscaleSettingProvider).enable;
+  ref.invalidate(vpnOptionsProvider);
+  final initialize = run && !ref.read(initProvider);
+  unawaited(
+    globalState.safeRun(
+      () => ref
+          .read(setupActionProvider.notifier)
+          .setRunning(run, initialize: initialize),
+    ),
+  );
+  ref.read(setupActionProvider.notifier).applyProfileDebounce(force: true);
 }
 
 class _PowerTile extends StatelessWidget {

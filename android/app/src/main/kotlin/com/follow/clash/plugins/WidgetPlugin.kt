@@ -30,6 +30,7 @@ class WidgetPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                     .putBoolean("running", call.argument<Boolean>("running") ?: false)
                     .putString("theme", call.argument<String>("theme") ?: "auto")
                     .putInt("primary", (call.argument<Number>("primary")?.toInt()) ?: DEFAULT_PRIMARY)
+                    .putInt("primaryDark", (call.argument<Number>("primaryDark")?.toInt()) ?: DEFAULT_PRIMARY)
                     .apply()
                 InNOutWidgetProvider.updateAll(context)
                 result.success(null)

@@ -187,6 +187,7 @@ abstract class SharedState with _$SharedState {
     required String startTip,
     required String localNetworkTip,
     required String currentProfileName,
+    String? notificationTitle,
     required String stopText,
     required bool onlyStatisticsProxy,
     @Default(true) bool showStopAction,

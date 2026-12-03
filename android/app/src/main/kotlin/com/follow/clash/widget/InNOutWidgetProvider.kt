@@ -105,7 +105,9 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             views.setViewVisibility(otherFrameId, View.GONE)
             if (tailscaleViaProxy) {
                 views.setViewVisibility(frameId, View.VISIBLE)
-                views.setInt(frameId, "setColorFilter", 0xFFFFFFFF.toInt())
+                // Dark: the frame takes the widget's own near-black; light: white.
+                val frameInk = if (night) 0xFF1F1E1E.toInt() else 0xFFFFFFFF.toInt()
+                views.setInt(frameId, "setColorFilter", frameInk)
             } else {
                 views.setViewVisibility(frameId, View.GONE)
             }

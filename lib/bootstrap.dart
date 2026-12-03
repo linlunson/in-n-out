@@ -21,6 +21,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_color_utilities/palettes/tonal_palette.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class Bootstrap {
   static Bootstrap? _instance;
@@ -43,6 +44,11 @@ class Bootstrap {
     trayPort = appTray;
     navigationPort = navigation;
     final dynamicColor = await _initDynamicColor();
+    final prefs = await SharedPreferences.getInstance();
+    final savedRoutes = prefs.getStringList('innout_tailscale_applied_routes');
+    if (savedRoutes != null && savedRoutes.isNotEmpty) {
+      setCachedTailscaleRoutes(savedRoutes);
+    }
     return _initData(version, dynamicColor);
   }
 

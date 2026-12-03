@@ -74,6 +74,16 @@ internal class ServiceStateMachine(private val host: ServiceStateHost) {
         host.runtime?.startedAtMillis?.takeIf { isRunRequested } ?: 0L
     }
 
+    /** Whether a runtime (VpnService) is alive, regardless of this engine's request. */
+    suspend fun isRuntimeAlive(): Boolean = transitionLock.withLock {
+        host.runtime != null
+    }
+
+    /** Wall-clock start of the live runtime, even if this engine has not requested it. */
+    suspend fun runtimeStartedAt(): Long = transitionLock.withLock {
+        host.runtime?.startedAtMillis ?: 0L
+    }
+
     fun captureRequestToken(): RunRequest = arbiter.current()
 
     /**

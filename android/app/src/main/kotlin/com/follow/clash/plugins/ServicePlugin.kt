@@ -1,5 +1,9 @@
 package com.follow.clash.plugins
 
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import com.follow.clash.common.GlobalState
 import com.follow.clash.ServiceController
 import com.follow.clash.ServiceState
 import com.follow.clash.common.Components
@@ -51,6 +55,9 @@ class ServicePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             "init" -> initialize(result)
             "shutdown" -> shutdown(result)
             "getRunTime" -> getRunTime(result)
+            "getRuntimeStartedAt" -> getRuntimeStartedAt(result)
+            "isRuntimeAlive" -> isRuntimeAlive(result)
+            "isVpnActive" -> isVpnActive(result)
             "syncState" -> syncState(call, result)
             "start" -> start(call, result)
             "stop" -> stop(call, result)
@@ -93,6 +100,25 @@ class ServicePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         scope.launch {
             result.success(ServiceState.awaitRunTime())
         }
+    }
+
+    private fun getRuntimeStartedAt(result: MethodChannel.Result) {
+        scope.launch {
+            result.success(ServiceState.runtimeStartedAt())
+        }
+    }
+
+    private fun isRuntimeAlive(result: MethodChannel.Result) {
+        scope.launch {
+            result.success(ServiceState.isRuntimeAlive())
+        }
+    }
+
+    private fun isVpnActive(result: MethodChannel.Result) {
+        val manager = GlobalState.application.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val network = manager.activeNetwork
+        val caps = network?.let(manager::getNetworkCapabilities)
+        result.success(caps?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true)
     }
 
     private fun syncState(call: MethodCall, result: MethodChannel.Result) {

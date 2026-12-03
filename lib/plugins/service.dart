@@ -149,6 +149,24 @@ class Service {
     return DateTime.fromMillisecondsSinceEpoch(ms);
   }
 
+  Future<bool> isAlive() async {
+    return await methodChannel.invokeMethod<bool>('isRuntimeAlive') ?? false;
+  }
+
+  /// True while any VPN (our TUN included) is the active network.
+  Future<bool> isVpnActive() async {
+    return await methodChannel.invokeMethod<bool>('isVpnActive') ?? false;
+  }
+
+  /// Start time of the live runtime even when this engine has not requested it.
+  Future<DateTime?> getRuntimeStartedAt() async {
+    final ms = await methodChannel.invokeMethod<int>('getRuntimeStartedAt') ?? 0;
+    if (ms == 0) {
+      return null;
+    }
+    return DateTime.fromMillisecondsSinceEpoch(ms);
+  }
+
   bool get hasListeners {
     return _listeners.isNotEmpty;
   }

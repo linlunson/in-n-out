@@ -1,9 +1,8 @@
 import 'package:fl_clash/common/common.dart';
+import 'package:fl_clash/common/widget_bridge.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
-import 'package:fl_clash/providers/action.dart';
-import 'package:fl_clash/providers/app.dart';
-import 'package:fl_clash/providers/state.dart';
+import 'package:fl_clash/providers/providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -24,13 +23,46 @@ class _VpnContainerState extends ConsumerState<VpnManager> {
       vpnOptionsProvider.select((state) => state.value?.effective),
       (prev, next) {
         final running = ref.read(runningVpnOptionsProvider)?.effective;
-        if (next != null &&
+        if (prev != null &&
+            next != null &&
             prev != next &&
             running != null &&
             running != next) {
           _showRestartTip();
         }
       },
+    );
+    ref.listenManual(vpnSettingProvider.select((s) => s.enable), (_, _) {
+      _syncWidget();
+    });
+    ref.listenManual(
+      tailscaleSettingProvider.select((s) => s.enable),
+      (_, _) {
+        _syncWidget();
+      },
+    );
+    ref.listenManual(isStartProvider, (_, _) => _syncWidget());
+    ref.listenManual(
+      themeSettingProvider.select((s) => (s.themeMode, s.primaryColor)),
+      (_, _) => _syncWidget(),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) => _syncWidget());
+  }
+
+  void _syncWidget() {
+    final theme = ref.read(themeSettingProvider);
+    final themeMode = theme.themeMode;
+    final mode = themeMode.name == 'dark'
+        ? 'dark'
+        : themeMode.name == 'light'
+        ? 'light'
+        : 'auto';
+    WidgetBridge.update(
+      vpn: ref.read(vpnSettingProvider).enable,
+      tailscale: ref.read(tailscaleSettingProvider).enable,
+      running: ref.read(isStartProvider),
+      theme: mode,
+      primary: theme.primaryColor ?? defaultPrimaryColor,
     );
   }
 

@@ -41,6 +41,13 @@ class SetupAction extends _$SetupAction {
   var _pendingForceApply = false;
   Set<String>? _appliedTailscaleRoutes;
 
+  /// True only when this app run started the tunnel itself. A reopened app
+  /// inherits the live VpnService (and its route table), so it must not tear
+  /// the tunnel down just because tsnet re-announces the same subnets.
+  var _tunnelStartedThisSession = false;
+
+  bool get _isRunning => _startTime != null && _startTime!.isBeforeNow;
+
   @override
   void build() {
     ref.onDispose(_stopRuntimeTicker);
@@ -67,12 +74,15 @@ class SetupAction extends _$SetupAction {
         return;
       }
       _appliedTailscaleRoutes = after.toSet();
+      unawaited(_rememberAppliedRoutes(_appliedTailscaleRoutes!));
       applyProfileDebounce(force: true, silence: true);
       // The VpnService route list is frozen at tunnel start, and tsnet only
       // learns the subnets after the netmap lands: restart the tunnel once so
       // 10.1.x actually enters it. The applied-set guard keeps this from
       // looping when the reload blanks the snapshot.
-      unawaited(restartVpn());
+      if (_tunnelStartedThisSession) {
+        unawaited(restartVpn());
+      }
     });
   }
 
@@ -120,6 +130,9 @@ class SetupAction extends _$SetupAction {
     _stopRuntimeTicker();
     if (!running) {
       _startTime = null;
+      _tunnelStartedThisSession = false;
+      _appliedTailscaleRoutes = null;
+      unawaited(_forgetAppliedRoutes());
       debouncer.cancel(FunctionTag.applyProfile);
       _pendingForceApply = false;
       _updateRunTime();
@@ -164,8 +177,25 @@ class SetupAction extends _$SetupAction {
               startTime.millisecondsSinceEpoch;
   }
 
+  static const _appliedRoutesKey = 'innout_tailscale_applied_routes';
+
   Future<void> _updateStartTime() async {
     _startTime = await service?.getRunTime();
+    if (_startTime == null && system.isAndroid) {
+      // A fresh engine cannot see its own run request, but the VpnService may
+      // still be alive: use the runtime's wall clock so a reopen never restarts.
+      _startTime = await service?.getRuntimeStartedAt();
+    }
+  }
+
+  Future<void> _rememberAppliedRoutes(Set<String> routes) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_appliedRoutesKey, routes.toList());
+  }
+
+  Future<void> _forgetAppliedRoutes() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_appliedRoutesKey);
   }
 
   Future<void> initStatus() async {
@@ -174,18 +204,34 @@ class SetupAction extends _$SetupAction {
     }
     if (system.isAndroid) {
       await _updateStartTime();
+      final prefs = await SharedPreferences.getInstance();
+      final savedRoutes = prefs.getStringList(_appliedRoutesKey);
+      if (savedRoutes != null && savedRoutes.isNotEmpty) {
+        _appliedTailscaleRoutes = savedRoutes.toSet();
+      }
     }
-    final shouldRun = ref.read(appSettingProvider).autoRun;
-    if (shouldRun) {
+    final shouldRun = _isRunning ||
+        ref.read(appSettingProvider).autoRun ||
+        ref.read(vpnSettingProvider).enable ||
+        ref.read(tailscaleSettingProvider).enable;
+    var serviceAlive = false;
+    for (var attempt = 0; attempt < 30 && system.isAndroid; attempt++) {
+      serviceAlive =
+          (await service?.isVpnActive() ?? false) ||
+          (await service?.isAlive() ?? false);
+      if (serviceAlive) {
+        break;
+      }
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+    if (serviceAlive || _isRunning) {
+      // The tunnel is already up: reopening the app only refreshes the UI,
+      // it must not re-apply the profile or restart VpnService.
+      _tunnelStartedThisSession = false;
+      _setLocalRunning(true);
+    } else if (shouldRun) {
       await setRunning(true, initialize: true);
     } else {
-      // Opening the app never starts a tunnel: both switches begin off and the
-      // user starts whichever one they need from the status card.
-      ref.read(vpnSettingProvider.notifier).update((s) => s.copyWith(enable: false));
-      ref
-          .read(tailscaleSettingProvider.notifier)
-          .update((s) => s.copyWith(enable: false));
-      await setRunning(false);
       await globalState.safeRun(() => applyProfile(force: true));
     }
   }
@@ -201,6 +247,9 @@ class SetupAction extends _$SetupAction {
       previousStartTime: _startTime,
     );
     _latestRunRequest = request;
+    if (running) {
+      _tunnelStartedThisSession = true;
+    }
     _setLocalRunning(running);
     if (request.initialize) {
       globalState.needInitStatus = false;

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">InNOut VPN and Tailscale status</string>
+    <string name="widget_vpn">VPN</string>
+    <string name="widget_tailscale">Tailscale</string>
+</resources>

@@ -213,6 +213,12 @@ SharedState sharedState(Ref ref) {
 /// still be able to see them; cleared only by a tailscale-off.
 List<String> _cachedTailscaleRoutes = const [];
 
+/// Seeds the subnet cache from the last session before the first profile build,
+/// so reopening a live tunnel does not look like a configuration change.
+void setCachedTailscaleRoutes(List<String> routes) {
+  _cachedTailscaleRoutes = routes;
+}
+
 /// The tailscale settings merged with the subnets the live tailnet announces
 /// through accepted subnet routes, so those LANs reach the outbound without
 /// the user retyping them (see `TailscaleNodeSnapshot`).

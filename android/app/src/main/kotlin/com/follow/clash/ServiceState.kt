@@ -28,6 +28,10 @@ object ServiceState {
 
     suspend fun awaitRunTime(): Long = machine.awaitRunTime()
 
+    suspend fun runtimeStartedAt(): Long = machine.runtimeStartedAt()
+
+    suspend fun isRuntimeAlive(): Boolean = machine.isRuntimeAlive()
+
     fun requestStart(): Deferred<Boolean> = machine.requestStart()
 
     fun requestStop(): Deferred<Boolean> = machine.requestStop()

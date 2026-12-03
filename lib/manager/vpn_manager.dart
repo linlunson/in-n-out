@@ -69,6 +69,7 @@ class _VpnContainerState extends ConsumerState<VpnManager> {
       // Light mode takes the brighter tone, dark mode the deeper one.
       primary: Color(palette.get(80)).toARGB32(),
       primaryDark: Color(palette.get(40)).toARGB32(),
+      tailscaleViaProxy: ref.read(tailscaleSettingProvider).viaProxy,
     );
   }
 

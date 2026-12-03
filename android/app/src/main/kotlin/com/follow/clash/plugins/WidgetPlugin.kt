@@ -31,6 +31,10 @@ class WidgetPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                     .putString("theme", call.argument<String>("theme") ?: "auto")
                     .putInt("primary", (call.argument<Number>("primary")?.toInt()) ?: DEFAULT_PRIMARY)
                     .putInt("primaryDark", (call.argument<Number>("primaryDark")?.toInt()) ?: DEFAULT_PRIMARY)
+                    .putBoolean(
+                        "tailscaleViaProxy",
+                        call.argument<Boolean>("tailscaleViaProxy") ?: false,
+                    )
                     .apply()
                 InNOutWidgetProvider.updateAll(context)
                 result.success(null)

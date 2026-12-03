@@ -23,6 +23,13 @@
             android:layout_height="match_parent"
             android:scaleType="fitXY"
             android:src="@drawable/innout_widget_tile_shape" />
+        <ImageView
+            android:id="@+id/tailscale_tunnel_ring"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="fitXY"
+            android:src="@drawable/innout_widget_tunnel_ring"
+            android:visibility="gone" />
 
         <ImageView
             android:id="@+id/tailscale_icon"
@@ -31,6 +38,17 @@
             android:layout_gravity="center"
             android:contentDescription="@string/widget_tailscale"
             android:src="@drawable/ic_widget_tailscale" />
+        <ImageView
+            android:id="@+id/tailscale_tunnel_badge"
+            android:layout_width="12dp"
+            android:layout_height="12dp"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="4dp"
+            android:layout_marginEnd="4dp"
+            android:contentDescription="@string/widget_tunnel"
+            android:src="@drawable/ic_widget_vpn"
+            android:visibility="gone" />
+
     </FrameLayout>
 
     <FrameLayout

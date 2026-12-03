@@ -1777,6 +1777,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "tailscaleDesc": MessageLookupByLibrary.simpleMessage(
       "Run a Tailscale node inside this VPN; its CIDRs go over your tailnet while the proxy keeps working (rule mode required)",
     ),
+    "tailscaleDialerProxy": MessageLookupByLibrary.simpleMessage(
+      "Tunnel proxy",
+    ),
+    "tailscaleDialerProxyDesc": MessageLookupByLibrary.simpleMessage(
+      "Group or node used to carry Tailscale; a UDP-capable group such as PROXY is required.",
+    ),
     "tailscaleDns": MessageLookupByLibrary.simpleMessage("Use Tailscale DNS"),
     "tailscaleDnsDesc": MessageLookupByLibrary.simpleMessage(
       "Resolve .ts.net names through the Tailscale node",
@@ -1824,6 +1830,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "DERP WebSocket (TCP 443)",
     ),
     "tailscaleUdp": MessageLookupByLibrary.simpleMessage("UDP"),
+    "tailscaleViaProxy": MessageLookupByLibrary.simpleMessage(
+      "Wrap in mihomo tunnel",
+    ),
+    "tailscaleViaProxyDesc": MessageLookupByLibrary.simpleMessage(
+      "Sends Tailscale packets through the selected mihomo proxy (UDP-capable nodes only).",
+    ),
     "tapIconToRetry": MessageLookupByLibrary.simpleMessage(
       "Tap the icon to retry",
     ),

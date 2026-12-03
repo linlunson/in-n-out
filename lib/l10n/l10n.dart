@@ -2920,6 +2920,46 @@ class AppLocalizations {
     );
   }
 
+  /// `Wrap in mihomo tunnel`
+  String get tailscaleViaProxy {
+    return Intl.message(
+      'Wrap in mihomo tunnel',
+      name: 'tailscaleViaProxy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Sends Tailscale packets through the selected mihomo proxy (UDP-capable nodes only).`
+  String get tailscaleViaProxyDesc {
+    return Intl.message(
+      'Sends Tailscale packets through the selected mihomo proxy (UDP-capable nodes only).',
+      name: 'tailscaleViaProxyDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tunnel proxy`
+  String get tailscaleDialerProxy {
+    return Intl.message(
+      'Tunnel proxy',
+      name: 'tailscaleDialerProxy',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Group or node used to carry Tailscale; a UDP-capable group such as PROXY is required.`
+  String get tailscaleDialerProxyDesc {
+    return Intl.message(
+      'Group or node used to carry Tailscale; a UDP-capable group such as PROXY is required.',
+      name: 'tailscaleDialerProxyDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `TCP 443 relay survives UDP throttling better.`
   String get tailscaleTransportDesc {
     return Intl.message(

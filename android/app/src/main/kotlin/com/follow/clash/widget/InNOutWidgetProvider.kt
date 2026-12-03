@@ -63,6 +63,7 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val vpn = prefs.getBoolean("vpn", false)
             val tailscale = prefs.getBoolean("tailscale", false)
+            val tailscaleViaProxy = prefs.getBoolean("tailscaleViaProxy", false)
             val theme = prefs.getString("theme", "auto") ?: "auto"
             val night = when (theme) {
                 "dark" -> true
@@ -95,6 +96,18 @@ class InNOutWidgetProvider : AppWidgetProvider() {
                 primaryDark,
                 night,
             )
+            // A tunnel ring plus a small shield badge: Tailscale rides the
+            // VPN/mihomo channel instead of going out on its own.
+            if (tailscaleViaProxy) {
+                val ringInk = if (night) 0xFFFFFFFF.toInt() else primaryDark
+                views.setViewVisibility(R.id.tailscale_tunnel_ring, View.VISIBLE)
+                views.setInt(R.id.tailscale_tunnel_ring, "setColorFilter", ringInk)
+                views.setViewVisibility(R.id.tailscale_tunnel_badge, View.VISIBLE)
+                views.setInt(R.id.tailscale_tunnel_badge, "setColorFilter", ringInk)
+            } else {
+                views.setViewVisibility(R.id.tailscale_tunnel_ring, View.GONE)
+                views.setViewVisibility(R.id.tailscale_tunnel_badge, View.GONE)
+            }
             bindTile(
                 views,
                 R.id.vpn_tile_bg,

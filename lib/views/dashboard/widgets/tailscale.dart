@@ -1,3 +1,4 @@
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
@@ -144,6 +145,64 @@ class _TailscaleStatusCardState extends ConsumerState<TailscaleStatusCard> {
               ),
             ],
           ],
+          if (enable) ...[
+            const SizedBox(height: 10),
+            const _ViaMihomoTile(),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The Tailscale-in-mihomo switch: when on, every tsnet packet rides the
+/// selected mihomo proxy instead of going out on its own.
+class _ViaMihomoTile extends ConsumerWidget {
+  const _ViaMihomoTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final appLocalizations = context.appLocalizations;
+    final colorScheme = context.colorScheme;
+    final value = ref.watch(
+      tailscaleSettingProvider.select((state) => state.viaProxy),
+    );
+    final ink = value
+        ? colorScheme.onPrimaryContainer
+        : colorScheme.onSurfaceVariant;
+    return DashboardBlock(
+      radius: DashboardCorner.tab,
+      color: value ? colorScheme.primaryContainer : null,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      onTap: () {
+        ref
+            .read(tailscaleSettingProvider.notifier)
+            .update((state) => state.copyWith(viaProxy: !value));
+        ref
+            .read(setupActionProvider.notifier)
+            .applyProfileDebounce(force: true);
+      },
+      semanticLabel: appLocalizations.tailscaleViaProxy,
+      child: Row(
+        spacing: 6,
+        children: [
+          GlyphIcon(AppGlyphs.shuffle, size: 16, color: ink),
+          Expanded(
+            child: Text(
+              appLocalizations.tailscaleViaProxy,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyle.footnote
+                  .of(context, emphasized: true)
+                  .copyWith(color: ink),
+            ),
+          ),
+          Text(
+            value ? 'ON' : 'OFF',
+            style: AppTextStyle.caption1
+                .of(context, emphasized: true)
+                .copyWith(color: ink),
+          ),
         ],
       ),
     );

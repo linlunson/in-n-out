@@ -1373,6 +1373,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "tailscaleDesc": MessageLookupByLibrary.simpleMessage(
       "在本 VPN 内运行一个 Tailscale 节点：其网段走 tailnet，翻墙照常走机场（规则模式下生效）",
     ),
+    "tailscaleDialerProxy": MessageLookupByLibrary.simpleMessage("隧道代理"),
+    "tailscaleDialerProxyDesc": MessageLookupByLibrary.simpleMessage(
+      "承载 Tailscale 的组或节点，需支持 UDP（如 PROXY）。",
+    ),
     "tailscaleDns": MessageLookupByLibrary.simpleMessage("使用 Tailscale DNS"),
     "tailscaleDnsDesc": MessageLookupByLibrary.simpleMessage(
       "经 Tailscale 节点解析 .ts.net 域名",
@@ -1414,6 +1418,10 @@ class MessageLookup extends MessageLookupByLibrary {
       "DERP WebSocket（TCP 443）",
     ),
     "tailscaleUdp": MessageLookupByLibrary.simpleMessage("UDP"),
+    "tailscaleViaProxy": MessageLookupByLibrary.simpleMessage("套进 mihomo 混淆隧道"),
+    "tailscaleViaProxyDesc": MessageLookupByLibrary.simpleMessage(
+      "Tailscale 流量经指定 mihomo 代理转发（节点需支持 UDP）。",
+    ),
     "tapIconToRetry": MessageLookupByLibrary.simpleMessage("点击图标重试"),
     "tapToAuthorize": MessageLookupByLibrary.simpleMessage("点击授权"),
     "target": MessageLookupByLibrary.simpleMessage("目标"),

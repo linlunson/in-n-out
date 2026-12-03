@@ -419,6 +419,8 @@ _TailscaleProps _$TailscalePropsFromJson(Map<String, dynamic> json) =>
       transport:
           $enumDecodeNullable(_$TailscaleTransportEnumMap, json['transport']) ??
           TailscaleTransport.auto,
+      viaProxy: json['viaProxy'] as bool? ?? false,
+      dialerProxy: json['dialerProxy'] as String? ?? 'PROXY',
       exitNode: json['exitNode'] as String? ?? '',
       exitNodeAllowLanAccess: json['exitNodeAllowLanAccess'] as bool? ?? false,
       dns: json['dns'] as bool? ?? true,
@@ -439,6 +441,8 @@ Map<String, dynamic> _$TailscalePropsToJson(_TailscaleProps instance) =>
       'ephemeral': instance.ephemeral,
       'udp': instance.udp,
       'transport': _$TailscaleTransportEnumMap[instance.transport]!,
+      'viaProxy': instance.viaProxy,
+      'dialerProxy': instance.dialerProxy,
       'exitNode': instance.exitNode,
       'exitNodeAllowLanAccess': instance.exitNodeAllowLanAccess,
       'dns': instance.dns,

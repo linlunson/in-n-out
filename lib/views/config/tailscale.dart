@@ -117,6 +117,8 @@ class TailscaleSettingView extends StatelessWidget {
           items: const [
             TailscaleAcceptRoutesItem(),
             TailscaleTransportItem(),
+            TailscaleViaProxyItem(),
+            TailscaleDialerProxyItem(),
             TailscaleUdpItem(),
             TailscaleExitNodeItem(),
             TailscaleExitNodeAllowLanItem(),
@@ -320,6 +322,36 @@ class TailscaleTransportItem extends ConsumerWidget {
       onChanged: _tailscaleWriter(
         (state, value) => state.copyWith(transport: value),
       ),
+    );
+  }
+}
+
+class TailscaleViaProxyItem extends ConsumerWidget {
+  const TailscaleViaProxyItem({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return _tailscaleToggle(
+      title: (l) => l.tailscaleViaProxy,
+      select: (state) => state.viaProxy,
+      write: (state, value) => state.copyWith(viaProxy: value),
+      subtitle: (l) => l.tailscaleViaProxyDesc,
+    );
+  }
+}
+
+class TailscaleDialerProxyItem extends ConsumerWidget {
+  const TailscaleDialerProxyItem({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return _OptionalTextItem(
+      title: (l) => l.tailscaleDialerProxy,
+      desc: (l) => l.tailscaleDialerProxyDesc,
+      placeholder: (l) => 'PROXY',
+      select: (state) => state.dialerProxy,
+      write: (state, value) => state.copyWith(dialerProxy: value),
+      maxLength: TextInputLimits.name,
     );
   }
 }

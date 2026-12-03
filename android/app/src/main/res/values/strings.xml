@@ -3,4 +3,5 @@
     <string name="widget_description">InNOut VPN and Tailscale status</string>
     <string name="widget_vpn">VPN</string>
     <string name="widget_tailscale">Tailscale</string>
+    <string name="widget_tunnel">Tailscale in mihomo tunnel</string>
 </resources>

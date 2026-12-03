@@ -1,15 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/innout_widget_bg_light"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:paddingStart="8dp"
-    android:paddingEnd="8dp"
-    android:paddingTop="6dp"
-    android:paddingBottom="6dp">
+    android:background="@drawable/innout_widget_bg_light">
+
+    <ImageView
+        android:id="@+id/widget_merged_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="8dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="6dp"
+        android:scaleType="fitXY"
+        android:src="@drawable/innout_widget_tile_shape"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/widget_row"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp">
 
     <FrameLayout
         android:id="@+id/tailscale_tile"
@@ -23,6 +40,15 @@
             android:layout_height="match_parent"
             android:scaleType="fitXY"
             android:src="@drawable/innout_widget_tile_shape" />
+        <ImageView
+            android:id="@+id/tailscale_tunnel_frame_wide"
+            android:layout_width="116dp"
+            android:layout_height="36dp"
+            android:layout_gravity="center"
+            android:scaleType="fitXY"
+            android:src="@drawable/innout_widget_tunnel_frame_wide"
+            android:visibility="gone" />
+
 
                 <ImageView
             android:id="@+id/tailscale_tunnel_frame"
@@ -66,3 +92,5 @@
             android:src="@drawable/ic_widget_vpn" />
     </FrameLayout>
 </LinearLayout>
+</FrameLayout>
+

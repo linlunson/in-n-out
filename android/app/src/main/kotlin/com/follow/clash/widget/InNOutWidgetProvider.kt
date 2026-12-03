@@ -98,12 +98,24 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             )
             // The draft: the nine dots sit inside a rounded-square frame when
             // Tailscale rides the VPN/mihomo channel; the VPN shield stays bare.
+            val frameId = if (small) R.id.tailscale_tunnel_frame
+            else R.id.tailscale_tunnel_frame_wide
+            val otherFrameId = if (small) R.id.tailscale_tunnel_frame_wide
+            else R.id.tailscale_tunnel_frame
+            views.setViewVisibility(otherFrameId, View.GONE)
             if (tailscaleViaProxy) {
-                val frameInk = if (night) 0xFFFFFFFF.toInt() else primaryDark
-                views.setViewVisibility(R.id.tailscale_tunnel_frame, View.VISIBLE)
-                views.setInt(R.id.tailscale_tunnel_frame, "setColorFilter", frameInk)
+                views.setViewVisibility(frameId, View.VISIBLE)
+                views.setInt(frameId, "setColorFilter", 0xFFFFFFFF.toInt())
             } else {
-                views.setViewVisibility(R.id.tailscale_tunnel_frame, View.GONE)
+                views.setViewVisibility(frameId, View.GONE)
+            }
+            // Both channels on: the gap between the two accent tiles disappears,
+            // so the widget reads as one continuous VPN channel.
+            if (tailscaleViaProxy && tailscale && vpn) {
+                views.setViewVisibility(R.id.widget_merged_bg, View.VISIBLE)
+                views.setInt(R.id.widget_merged_bg, "setColorFilter", tileColor)
+            } else {
+                views.setViewVisibility(R.id.widget_merged_bg, View.GONE)
             }
             bindTile(
                 views,

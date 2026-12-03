@@ -81,22 +81,26 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard>
           const SizedBox(height: 12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 16,
+            spacing: 12,
             children: [
               Expanded(
-                child: _NodeGroup(
-                  name: snapshot?.deviceName,
-                  ip: snapshot?.addresses.firstOrNull,
-                  loading: false,
+                child: _NodeBlock(
+                  child: _NodeGroup(
+                    name: snapshot?.deviceName,
+                    ip: snapshot?.addresses.firstOrNull,
+                    loading: false,
+                  ),
                 ),
               ),
               Expanded(
-                child: _NodeGroup(
-                  name: _proxyName(ref),
-                  ip: ipInfo?.ip,
-                  loading: loading,
-                  failed: failed,
-                  onRetry: () => _refresh(ipInfo?.ip),
+                child: _NodeBlock(
+                  child: _NodeGroup(
+                    name: _proxyName(ref),
+                    ip: ipInfo?.ip,
+                    loading: loading,
+                    failed: failed,
+                    onRetry: () => _refresh(ipInfo?.ip),
+                  ),
                 ),
               ),
             ],
@@ -121,6 +125,24 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard>
       }
     }
     return null;
+  }
+}
+
+/// The light-gray inset block the two node columns sit on, matching the
+/// network-speed sub-cards.
+class _NodeBlock extends StatelessWidget {
+  const _NodeBlock({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return DashboardBlock(
+      radius: DashboardCorner.mobileBlock,
+      color: DashboardColors.of(context).tone,
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 12, 10),
+      child: child,
+    );
   }
 }
 

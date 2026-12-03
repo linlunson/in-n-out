@@ -82,14 +82,22 @@ class InNOutWidgetProvider : AppWidgetProvider() {
                 if (night) R.drawable.innout_widget_bg_dark
                 else R.drawable.innout_widget_bg_light,
             )
-            bindTile(views, R.id.tailscale_tile_bg, tailscale, primary)
-            bindTile(views, R.id.vpn_tile_bg, vpn, primary)
-            if (!small) {
-                // Icon and label share one ink so the two halves read as a unit.
-                val labelInk = 0xFF8E8E93.toInt()
-                views.setTextColor(R.id.tailscale_label, labelInk)
-                views.setTextColor(R.id.vpn_label, labelInk)
-            }
+            bindTile(
+                views,
+                R.id.tailscale_tile_bg,
+                R.id.tailscale_icon,
+                if (small) 0 else R.id.tailscale_label,
+                tailscale,
+                primary,
+            )
+            bindTile(
+                views,
+                R.id.vpn_tile_bg,
+                R.id.vpn_icon,
+                if (small) 0 else R.id.vpn_label,
+                vpn,
+                primary,
+            )
             val intent = Intent(context, MainActivity::class.java)
             val pending = PendingIntent.getActivity(
                 context,
@@ -104,9 +112,18 @@ class InNOutWidgetProvider : AppWidgetProvider() {
         private fun bindTile(
             views: RemoteViews,
             bgId: Int,
+            iconId: Int,
+            labelId: Int,
             on: Boolean,
             primary: Int,
         ) {
+            // The icon follows the label: white on the filled tile, black on
+            // the transparent one.
+            val ink = if (on) 0xFFFFFFFF.toInt() else 0xFF1F1E1E.toInt()
+            views.setInt(iconId, "setColorFilter", ink)
+            if (labelId != 0) {
+                views.setTextColor(labelId, ink)
+            }
             if (on) {
                 views.setViewVisibility(bgId, View.VISIBLE)
                 views.setInt(bgId, "setColorFilter", primary)

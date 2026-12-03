@@ -2910,6 +2910,56 @@ class AppLocalizations {
     return Intl.message('Tailscale', name: 'tailscale', desc: '', args: []);
   }
 
+  /// `Transport`
+  String get tailscaleTransport {
+    return Intl.message(
+      'Transport',
+      name: 'tailscaleTransport',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `TCP 443 relay survives UDP throttling better.`
+  String get tailscaleTransportDesc {
+    return Intl.message(
+      'TCP 443 relay survives UDP throttling better.',
+      name: 'tailscaleTransportDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Auto (UDP + DERP fallback)`
+  String get tailscaleTransportAuto {
+    return Intl.message(
+      'Auto (UDP + DERP fallback)',
+      name: 'tailscaleTransportAuto',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `DERP only (TCP 443)`
+  String get tailscaleTransportDerp {
+    return Intl.message(
+      'DERP only (TCP 443)',
+      name: 'tailscaleTransportDerp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `DERP WebSocket (TCP 443)`
+  String get tailscaleTransportWebSocket {
+    return Intl.message(
+      'DERP WebSocket (TCP 443)',
+      name: 'tailscaleTransportWebSocket',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `VPN (TUN)`
   String get vpnTunTitle {
     return Intl.message('VPN (TUN)', name: 'vpnTunTitle', desc: '', args: []);

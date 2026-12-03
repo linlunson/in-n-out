@@ -1810,6 +1810,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "tailscaleStatusCard": MessageLookupByLibrary.simpleMessage(
       "Tailscale Status",
     ),
+    "tailscaleTransport": MessageLookupByLibrary.simpleMessage("Transport"),
+    "tailscaleTransportAuto": MessageLookupByLibrary.simpleMessage(
+      "Auto (UDP + DERP fallback)",
+    ),
+    "tailscaleTransportDerp": MessageLookupByLibrary.simpleMessage(
+      "DERP only (TCP 443)",
+    ),
+    "tailscaleTransportDesc": MessageLookupByLibrary.simpleMessage(
+      "TCP 443 relay survives UDP throttling better.",
+    ),
+    "tailscaleTransportWebSocket": MessageLookupByLibrary.simpleMessage(
+      "DERP WebSocket (TCP 443)",
+    ),
     "tailscaleUdp": MessageLookupByLibrary.simpleMessage("UDP"),
     "tapIconToRetry": MessageLookupByLibrary.simpleMessage(
       "Tap the icon to retry",

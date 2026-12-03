@@ -1400,6 +1400,19 @@ class MessageLookup extends MessageLookupByLibrary {
       "走 Tailscale 的网段",
     ),
     "tailscaleStatusCard": MessageLookupByLibrary.simpleMessage("Tailscale 状态"),
+    "tailscaleTransport": MessageLookupByLibrary.simpleMessage("传输模式"),
+    "tailscaleTransportAuto": MessageLookupByLibrary.simpleMessage(
+      "自动（UDP + DERP 回退）",
+    ),
+    "tailscaleTransportDerp": MessageLookupByLibrary.simpleMessage(
+      "仅 DERP（TCP 443）",
+    ),
+    "tailscaleTransportDesc": MessageLookupByLibrary.simpleMessage(
+      "UDP 被运营商限速时，改用 TCP 443 中继更稳。",
+    ),
+    "tailscaleTransportWebSocket": MessageLookupByLibrary.simpleMessage(
+      "DERP WebSocket（TCP 443）",
+    ),
     "tailscaleUdp": MessageLookupByLibrary.simpleMessage("UDP"),
     "tapIconToRetry": MessageLookupByLibrary.simpleMessage("点击图标重试"),
     "tapToAuthorize": MessageLookupByLibrary.simpleMessage("点击授权"),

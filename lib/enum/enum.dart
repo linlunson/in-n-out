@@ -830,3 +830,6 @@ enum LoadingTag {
 enum CoreStatus { connecting, connected, disconnected }
 
 enum UpdatingScope { core, local }
+
+/// How the Tailscale data plane reaches its peers.
+enum TailscaleTransport { auto, tcp, websocket }

@@ -416,6 +416,9 @@ _TailscaleProps _$TailscalePropsFromJson(Map<String, dynamic> json) =>
       acceptRoutes: json['acceptRoutes'] as bool? ?? true,
       ephemeral: json['ephemeral'] as bool? ?? false,
       udp: json['udp'] as bool? ?? true,
+      transport:
+          $enumDecodeNullable(_$TailscaleTransportEnumMap, json['transport']) ??
+          TailscaleTransport.auto,
       exitNode: json['exitNode'] as String? ?? '',
       exitNodeAllowLanAccess: json['exitNodeAllowLanAccess'] as bool? ?? false,
       dns: json['dns'] as bool? ?? true,
@@ -435,11 +438,18 @@ Map<String, dynamic> _$TailscalePropsToJson(_TailscaleProps instance) =>
       'acceptRoutes': instance.acceptRoutes,
       'ephemeral': instance.ephemeral,
       'udp': instance.udp,
+      'transport': _$TailscaleTransportEnumMap[instance.transport]!,
       'exitNode': instance.exitNode,
       'exitNodeAllowLanAccess': instance.exitNodeAllowLanAccess,
       'dns': instance.dns,
       'routeAddress': instance.routeAddress,
     };
+
+const _$TailscaleTransportEnumMap = {
+  TailscaleTransport.auto: 'auto',
+  TailscaleTransport.tcp: 'tcp',
+  TailscaleTransport.websocket: 'websocket',
+};
 
 _Config _$ConfigFromJson(Map<String, dynamic> json) => _Config(
   currentProfileId: (json['currentProfileId'] as num?)?.toInt(),

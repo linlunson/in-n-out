@@ -116,6 +116,7 @@ class TailscaleSettingView extends StatelessWidget {
           title: appLocalizations.options,
           items: const [
             TailscaleAcceptRoutesItem(),
+            TailscaleTransportItem(),
             TailscaleUdpItem(),
             TailscaleExitNodeItem(),
             TailscaleExitNodeAllowLanItem(),
@@ -295,6 +296,30 @@ class TailscaleAcceptRoutesItem extends ConsumerWidget {
       title: (l) => l.tailscaleAcceptRoutes,
       select: (state) => state.acceptRoutes,
       write: (state, value) => state.copyWith(acceptRoutes: value),
+    );
+  }
+}
+
+class TailscaleTransportItem extends ConsumerWidget {
+  const TailscaleTransportItem({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final appLocalizations = context.appLocalizations;
+    return ConfigOptionsItem<TailscaleTransport>(
+      title: (l) => l.tailscaleTransport,
+      subtitle: (l) => l.tailscaleTransportDesc,
+      options: TailscaleTransport.values,
+      textBuilder: (transport) => switch (transport) {
+        TailscaleTransport.auto => appLocalizations.tailscaleTransportAuto,
+        TailscaleTransport.tcp => appLocalizations.tailscaleTransportDerp,
+        TailscaleTransport.websocket =>
+          appLocalizations.tailscaleTransportWebSocket,
+      },
+      selector: tailscaleSettingProvider.select((state) => state.transport),
+      onChanged: _tailscaleWriter(
+        (state, value) => state.copyWith(transport: value),
+      ),
     );
   }
 }

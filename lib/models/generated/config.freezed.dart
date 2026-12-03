@@ -3025,7 +3025,7 @@ $TextScaleCopyWith<$Res> get textScale {
 /// @nodoc
 mixin _$TailscaleProps {
 
- bool get enable; String get authKey; String get controlUrl; String get hostname; bool get acceptRoutes; bool get ephemeral; bool get udp; String get exitNode; bool get exitNodeAllowLanAccess; bool get dns; List<String> get routeAddress;@JsonKey(includeFromJson: false, includeToJson: false) List<String> get autoRoutes;
+ bool get enable; String get authKey; String get controlUrl; String get hostname; bool get acceptRoutes; bool get ephemeral; bool get udp; TailscaleTransport get transport; String get exitNode; bool get exitNodeAllowLanAccess; bool get dns; List<String> get routeAddress;@JsonKey(includeFromJson: false, includeToJson: false) List<String> get autoRoutes;
 /// Create a copy of TailscaleProps
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -3039,20 +3039,20 @@ $TailscalePropsCopyWith<TailscaleProps> get copyWith => _$TailscalePropsCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as TailscaleProps;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TailscaleProps&&(identical(other.enable, _this.enable) || other.enable == _this.enable)&&(identical(other.authKey, _this.authKey) || other.authKey == _this.authKey)&&(identical(other.controlUrl, _this.controlUrl) || other.controlUrl == _this.controlUrl)&&(identical(other.hostname, _this.hostname) || other.hostname == _this.hostname)&&(identical(other.acceptRoutes, _this.acceptRoutes) || other.acceptRoutes == _this.acceptRoutes)&&(identical(other.ephemeral, _this.ephemeral) || other.ephemeral == _this.ephemeral)&&(identical(other.udp, _this.udp) || other.udp == _this.udp)&&(identical(other.exitNode, _this.exitNode) || other.exitNode == _this.exitNode)&&(identical(other.exitNodeAllowLanAccess, _this.exitNodeAllowLanAccess) || other.exitNodeAllowLanAccess == _this.exitNodeAllowLanAccess)&&(identical(other.dns, _this.dns) || other.dns == _this.dns)&&const DeepCollectionEquality().equals(other.routeAddress, _this.routeAddress)&&const DeepCollectionEquality().equals(other.autoRoutes, _this.autoRoutes));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TailscaleProps&&(identical(other.enable, _this.enable) || other.enable == _this.enable)&&(identical(other.authKey, _this.authKey) || other.authKey == _this.authKey)&&(identical(other.controlUrl, _this.controlUrl) || other.controlUrl == _this.controlUrl)&&(identical(other.hostname, _this.hostname) || other.hostname == _this.hostname)&&(identical(other.acceptRoutes, _this.acceptRoutes) || other.acceptRoutes == _this.acceptRoutes)&&(identical(other.ephemeral, _this.ephemeral) || other.ephemeral == _this.ephemeral)&&(identical(other.udp, _this.udp) || other.udp == _this.udp)&&(identical(other.transport, _this.transport) || other.transport == _this.transport)&&(identical(other.exitNode, _this.exitNode) || other.exitNode == _this.exitNode)&&(identical(other.exitNodeAllowLanAccess, _this.exitNodeAllowLanAccess) || other.exitNodeAllowLanAccess == _this.exitNodeAllowLanAccess)&&(identical(other.dns, _this.dns) || other.dns == _this.dns)&&const DeepCollectionEquality().equals(other.routeAddress, _this.routeAddress)&&const DeepCollectionEquality().equals(other.autoRoutes, _this.autoRoutes));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as TailscaleProps;
-  return Object.hash(runtimeType,_this.enable,_this.authKey,_this.controlUrl,_this.hostname,_this.acceptRoutes,_this.ephemeral,_this.udp,_this.exitNode,_this.exitNodeAllowLanAccess,_this.dns,const DeepCollectionEquality().hash(_this.routeAddress),const DeepCollectionEquality().hash(_this.autoRoutes));
+  return Object.hash(runtimeType,_this.enable,_this.authKey,_this.controlUrl,_this.hostname,_this.acceptRoutes,_this.ephemeral,_this.udp,_this.transport,_this.exitNode,_this.exitNodeAllowLanAccess,_this.dns,const DeepCollectionEquality().hash(_this.routeAddress),const DeepCollectionEquality().hash(_this.autoRoutes));
 }
 
 @override
 String toString() {
   final _this = this as TailscaleProps;
-  return 'TailscaleProps(enable: ${_this.enable}, authKey: ${_this.authKey}, controlUrl: ${_this.controlUrl}, hostname: ${_this.hostname}, acceptRoutes: ${_this.acceptRoutes}, ephemeral: ${_this.ephemeral}, udp: ${_this.udp}, exitNode: ${_this.exitNode}, exitNodeAllowLanAccess: ${_this.exitNodeAllowLanAccess}, dns: ${_this.dns}, routeAddress: ${_this.routeAddress}, autoRoutes: ${_this.autoRoutes})';
+  return 'TailscaleProps(enable: ${_this.enable}, authKey: ${_this.authKey}, controlUrl: ${_this.controlUrl}, hostname: ${_this.hostname}, acceptRoutes: ${_this.acceptRoutes}, ephemeral: ${_this.ephemeral}, udp: ${_this.udp}, transport: ${_this.transport}, exitNode: ${_this.exitNode}, exitNodeAllowLanAccess: ${_this.exitNodeAllowLanAccess}, dns: ${_this.dns}, routeAddress: ${_this.routeAddress}, autoRoutes: ${_this.autoRoutes})';
 }
 
 
@@ -3063,7 +3063,7 @@ abstract mixin class $TailscalePropsCopyWith<$Res>  {
   factory $TailscalePropsCopyWith(TailscaleProps value, $Res Function(TailscaleProps) _then) = _$TailscalePropsCopyWithImpl;
 @useResult
 $Res call({
- bool enable, String authKey, String controlUrl, String hostname, bool acceptRoutes, bool ephemeral, bool udp, String exitNode, bool exitNodeAllowLanAccess, bool dns, List<String> routeAddress,@JsonKey(includeFromJson: false, includeToJson: false) List<String> autoRoutes
+ bool enable, String authKey, String controlUrl, String hostname, bool acceptRoutes, bool ephemeral, bool udp, TailscaleTransport transport, String exitNode, bool exitNodeAllowLanAccess, bool dns, List<String> routeAddress,@JsonKey(includeFromJson: false, includeToJson: false) List<String> autoRoutes
 });
 
 
@@ -3080,7 +3080,7 @@ class _$TailscalePropsCopyWithImpl<$Res>
 
 /// Create a copy of TailscaleProps
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? enable = null,Object? authKey = null,Object? controlUrl = null,Object? hostname = null,Object? acceptRoutes = null,Object? ephemeral = null,Object? udp = null,Object? exitNode = null,Object? exitNodeAllowLanAccess = null,Object? dns = null,Object? routeAddress = null,Object? autoRoutes = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? enable = null,Object? authKey = null,Object? controlUrl = null,Object? hostname = null,Object? acceptRoutes = null,Object? ephemeral = null,Object? udp = null,Object? transport = null,Object? exitNode = null,Object? exitNodeAllowLanAccess = null,Object? dns = null,Object? routeAddress = null,Object? autoRoutes = null,}) {
   return _then(TailscaleProps(
 enable: null == enable ? _self.enable : enable // ignore: cast_nullable_to_non_nullable
 as bool,authKey: null == authKey ? _self.authKey : authKey // ignore: cast_nullable_to_non_nullable
@@ -3089,7 +3089,8 @@ as String,hostname: null == hostname ? _self.hostname : hostname // ignore: cast
 as String,acceptRoutes: null == acceptRoutes ? _self.acceptRoutes : acceptRoutes // ignore: cast_nullable_to_non_nullable
 as bool,ephemeral: null == ephemeral ? _self.ephemeral : ephemeral // ignore: cast_nullable_to_non_nullable
 as bool,udp: null == udp ? _self.udp : udp // ignore: cast_nullable_to_non_nullable
-as bool,exitNode: null == exitNode ? _self.exitNode : exitNode // ignore: cast_nullable_to_non_nullable
+as bool,transport: null == transport ? _self.transport : transport // ignore: cast_nullable_to_non_nullable
+as TailscaleTransport,exitNode: null == exitNode ? _self.exitNode : exitNode // ignore: cast_nullable_to_non_nullable
 as String,exitNodeAllowLanAccess: null == exitNodeAllowLanAccess ? _self.exitNodeAllowLanAccess : exitNodeAllowLanAccess // ignore: cast_nullable_to_non_nullable
 as bool,dns: null == dns ? _self.dns : dns // ignore: cast_nullable_to_non_nullable
 as bool,routeAddress: null == routeAddress ? _self.routeAddress : routeAddress // ignore: cast_nullable_to_non_nullable
@@ -3179,10 +3180,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool enable,  String authKey,  String controlUrl,  String hostname,  bool acceptRoutes,  bool ephemeral,  bool udp,  String exitNode,  bool exitNodeAllowLanAccess,  bool dns,  List<String> routeAddress, @JsonKey(includeFromJson: false, includeToJson: false)  List<String> autoRoutes)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool enable,  String authKey,  String controlUrl,  String hostname,  bool acceptRoutes,  bool ephemeral,  bool udp,  TailscaleTransport transport,  String exitNode,  bool exitNodeAllowLanAccess,  bool dns,  List<String> routeAddress, @JsonKey(includeFromJson: false, includeToJson: false)  List<String> autoRoutes)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TailscaleProps() when $default != null:
-return $default(_that.enable,_that.authKey,_that.controlUrl,_that.hostname,_that.acceptRoutes,_that.ephemeral,_that.udp,_that.exitNode,_that.exitNodeAllowLanAccess,_that.dns,_that.routeAddress,_that.autoRoutes);case _:
+return $default(_that.enable,_that.authKey,_that.controlUrl,_that.hostname,_that.acceptRoutes,_that.ephemeral,_that.udp,_that.transport,_that.exitNode,_that.exitNodeAllowLanAccess,_that.dns,_that.routeAddress,_that.autoRoutes);case _:
   return orElse();
 
 }
@@ -3200,10 +3201,10 @@ return $default(_that.enable,_that.authKey,_that.controlUrl,_that.hostname,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool enable,  String authKey,  String controlUrl,  String hostname,  bool acceptRoutes,  bool ephemeral,  bool udp,  String exitNode,  bool exitNodeAllowLanAccess,  bool dns,  List<String> routeAddress, @JsonKey(includeFromJson: false, includeToJson: false)  List<String> autoRoutes)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool enable,  String authKey,  String controlUrl,  String hostname,  bool acceptRoutes,  bool ephemeral,  bool udp,  TailscaleTransport transport,  String exitNode,  bool exitNodeAllowLanAccess,  bool dns,  List<String> routeAddress, @JsonKey(includeFromJson: false, includeToJson: false)  List<String> autoRoutes)  $default,) {final _that = this;
 switch (_that) {
 case _TailscaleProps():
-return $default(_that.enable,_that.authKey,_that.controlUrl,_that.hostname,_that.acceptRoutes,_that.ephemeral,_that.udp,_that.exitNode,_that.exitNodeAllowLanAccess,_that.dns,_that.routeAddress,_that.autoRoutes);case _:
+return $default(_that.enable,_that.authKey,_that.controlUrl,_that.hostname,_that.acceptRoutes,_that.ephemeral,_that.udp,_that.transport,_that.exitNode,_that.exitNodeAllowLanAccess,_that.dns,_that.routeAddress,_that.autoRoutes);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -3220,10 +3221,10 @@ return $default(_that.enable,_that.authKey,_that.controlUrl,_that.hostname,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool enable,  String authKey,  String controlUrl,  String hostname,  bool acceptRoutes,  bool ephemeral,  bool udp,  String exitNode,  bool exitNodeAllowLanAccess,  bool dns,  List<String> routeAddress, @JsonKey(includeFromJson: false, includeToJson: false)  List<String> autoRoutes)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool enable,  String authKey,  String controlUrl,  String hostname,  bool acceptRoutes,  bool ephemeral,  bool udp,  TailscaleTransport transport,  String exitNode,  bool exitNodeAllowLanAccess,  bool dns,  List<String> routeAddress, @JsonKey(includeFromJson: false, includeToJson: false)  List<String> autoRoutes)?  $default,) {final _that = this;
 switch (_that) {
 case _TailscaleProps() when $default != null:
-return $default(_that.enable,_that.authKey,_that.controlUrl,_that.hostname,_that.acceptRoutes,_that.ephemeral,_that.udp,_that.exitNode,_that.exitNodeAllowLanAccess,_that.dns,_that.routeAddress,_that.autoRoutes);case _:
+return $default(_that.enable,_that.authKey,_that.controlUrl,_that.hostname,_that.acceptRoutes,_that.ephemeral,_that.udp,_that.transport,_that.exitNode,_that.exitNodeAllowLanAccess,_that.dns,_that.routeAddress,_that.autoRoutes);case _:
   return null;
 
 }
@@ -3235,7 +3236,7 @@ return $default(_that.enable,_that.authKey,_that.controlUrl,_that.hostname,_that
 @JsonSerializable()
 
 class _TailscaleProps implements TailscaleProps {
-  const _TailscaleProps({this.enable = false, this.authKey = '', this.controlUrl = '', this.hostname = '', this.acceptRoutes = true, this.ephemeral = false, this.udp = true, this.exitNode = '', this.exitNodeAllowLanAccess = false, this.dns = true,  List<String> routeAddress = defaultTailscaleRouteAddress, @JsonKey(includeFromJson: false, includeToJson: false)  List<String> autoRoutes = const <String>[]}): _routeAddress = routeAddress,_autoRoutes = autoRoutes;
+  const _TailscaleProps({this.enable = false, this.authKey = '', this.controlUrl = '', this.hostname = '', this.acceptRoutes = true, this.ephemeral = false, this.udp = true, this.transport = TailscaleTransport.auto, this.exitNode = '', this.exitNodeAllowLanAccess = false, this.dns = true,  List<String> routeAddress = defaultTailscaleRouteAddress, @JsonKey(includeFromJson: false, includeToJson: false)  List<String> autoRoutes = const <String>[]}): _routeAddress = routeAddress,_autoRoutes = autoRoutes;
   factory _TailscaleProps.fromJson(Map<String, dynamic> json) => _$TailscalePropsFromJson(json);
 
 @override@JsonKey() final  bool enable;
@@ -3245,6 +3246,7 @@ class _TailscaleProps implements TailscaleProps {
 @override@JsonKey() final  bool acceptRoutes;
 @override@JsonKey() final  bool ephemeral;
 @override@JsonKey() final  bool udp;
+@override@JsonKey() final  TailscaleTransport transport;
 @override@JsonKey() final  String exitNode;
 @override@JsonKey() final  bool exitNodeAllowLanAccess;
 @override@JsonKey() final  bool dns;
@@ -3276,18 +3278,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TailscaleProps&&(identical(other.enable, enable) || other.enable == enable)&&(identical(other.authKey, authKey) || other.authKey == authKey)&&(identical(other.controlUrl, controlUrl) || other.controlUrl == controlUrl)&&(identical(other.hostname, hostname) || other.hostname == hostname)&&(identical(other.acceptRoutes, acceptRoutes) || other.acceptRoutes == acceptRoutes)&&(identical(other.ephemeral, ephemeral) || other.ephemeral == ephemeral)&&(identical(other.udp, udp) || other.udp == udp)&&(identical(other.exitNode, exitNode) || other.exitNode == exitNode)&&(identical(other.exitNodeAllowLanAccess, exitNodeAllowLanAccess) || other.exitNodeAllowLanAccess == exitNodeAllowLanAccess)&&(identical(other.dns, dns) || other.dns == dns)&&const DeepCollectionEquality().equals(other.routeAddress, _routeAddress)&&const DeepCollectionEquality().equals(other.autoRoutes, _autoRoutes));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TailscaleProps&&(identical(other.enable, enable) || other.enable == enable)&&(identical(other.authKey, authKey) || other.authKey == authKey)&&(identical(other.controlUrl, controlUrl) || other.controlUrl == controlUrl)&&(identical(other.hostname, hostname) || other.hostname == hostname)&&(identical(other.acceptRoutes, acceptRoutes) || other.acceptRoutes == acceptRoutes)&&(identical(other.ephemeral, ephemeral) || other.ephemeral == ephemeral)&&(identical(other.udp, udp) || other.udp == udp)&&(identical(other.transport, transport) || other.transport == transport)&&(identical(other.exitNode, exitNode) || other.exitNode == exitNode)&&(identical(other.exitNodeAllowLanAccess, exitNodeAllowLanAccess) || other.exitNodeAllowLanAccess == exitNodeAllowLanAccess)&&(identical(other.dns, dns) || other.dns == dns)&&const DeepCollectionEquality().equals(other.routeAddress, _routeAddress)&&const DeepCollectionEquality().equals(other.autoRoutes, _autoRoutes));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,enable,authKey,controlUrl,hostname,acceptRoutes,ephemeral,udp,exitNode,exitNodeAllowLanAccess,dns,const DeepCollectionEquality().hash(_routeAddress),const DeepCollectionEquality().hash(_autoRoutes));
+    return Object.hash(runtimeType,enable,authKey,controlUrl,hostname,acceptRoutes,ephemeral,udp,transport,exitNode,exitNodeAllowLanAccess,dns,const DeepCollectionEquality().hash(_routeAddress),const DeepCollectionEquality().hash(_autoRoutes));
 }
 
 @override
 String toString() {
-    return 'TailscaleProps(enable: $enable, authKey: $authKey, controlUrl: $controlUrl, hostname: $hostname, acceptRoutes: $acceptRoutes, ephemeral: $ephemeral, udp: $udp, exitNode: $exitNode, exitNodeAllowLanAccess: $exitNodeAllowLanAccess, dns: $dns, routeAddress: $routeAddress, autoRoutes: $autoRoutes)';
+    return 'TailscaleProps(enable: $enable, authKey: $authKey, controlUrl: $controlUrl, hostname: $hostname, acceptRoutes: $acceptRoutes, ephemeral: $ephemeral, udp: $udp, transport: $transport, exitNode: $exitNode, exitNodeAllowLanAccess: $exitNodeAllowLanAccess, dns: $dns, routeAddress: $routeAddress, autoRoutes: $autoRoutes)';
 }
 
 
@@ -3298,7 +3300,7 @@ abstract mixin class _$TailscalePropsCopyWith<$Res> implements $TailscalePropsCo
   factory _$TailscalePropsCopyWith(_TailscaleProps value, $Res Function(_TailscaleProps) _then) = __$TailscalePropsCopyWithImpl;
 @override @useResult
 $Res call({
- bool enable, String authKey, String controlUrl, String hostname, bool acceptRoutes, bool ephemeral, bool udp, String exitNode, bool exitNodeAllowLanAccess, bool dns, List<String> routeAddress,@JsonKey(includeFromJson: false, includeToJson: false) List<String> autoRoutes
+ bool enable, String authKey, String controlUrl, String hostname, bool acceptRoutes, bool ephemeral, bool udp, TailscaleTransport transport, String exitNode, bool exitNodeAllowLanAccess, bool dns, List<String> routeAddress,@JsonKey(includeFromJson: false, includeToJson: false) List<String> autoRoutes
 });
 
 
@@ -3315,7 +3317,7 @@ class __$TailscalePropsCopyWithImpl<$Res>
 
 /// Create a copy of TailscaleProps
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? enable = null,Object? authKey = null,Object? controlUrl = null,Object? hostname = null,Object? acceptRoutes = null,Object? ephemeral = null,Object? udp = null,Object? exitNode = null,Object? exitNodeAllowLanAccess = null,Object? dns = null,Object? routeAddress = null,Object? autoRoutes = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? enable = null,Object? authKey = null,Object? controlUrl = null,Object? hostname = null,Object? acceptRoutes = null,Object? ephemeral = null,Object? udp = null,Object? transport = null,Object? exitNode = null,Object? exitNodeAllowLanAccess = null,Object? dns = null,Object? routeAddress = null,Object? autoRoutes = null,}) {
   return _then(_TailscaleProps(
 enable: null == enable ? _self.enable : enable // ignore: cast_nullable_to_non_nullable
 as bool,authKey: null == authKey ? _self.authKey : authKey // ignore: cast_nullable_to_non_nullable
@@ -3324,7 +3326,8 @@ as String,hostname: null == hostname ? _self.hostname : hostname // ignore: cast
 as String,acceptRoutes: null == acceptRoutes ? _self.acceptRoutes : acceptRoutes // ignore: cast_nullable_to_non_nullable
 as bool,ephemeral: null == ephemeral ? _self.ephemeral : ephemeral // ignore: cast_nullable_to_non_nullable
 as bool,udp: null == udp ? _self.udp : udp // ignore: cast_nullable_to_non_nullable
-as bool,exitNode: null == exitNode ? _self.exitNode : exitNode // ignore: cast_nullable_to_non_nullable
+as bool,transport: null == transport ? _self.transport : transport // ignore: cast_nullable_to_non_nullable
+as TailscaleTransport,exitNode: null == exitNode ? _self.exitNode : exitNode // ignore: cast_nullable_to_non_nullable
 as String,exitNodeAllowLanAccess: null == exitNodeAllowLanAccess ? _self.exitNodeAllowLanAccess : exitNodeAllowLanAccess // ignore: cast_nullable_to_non_nullable
 as bool,dns: null == dns ? _self.dns : dns // ignore: cast_nullable_to_non_nullable
 as bool,routeAddress: null == routeAddress ? _self._routeAddress : routeAddress // ignore: cast_nullable_to_non_nullable

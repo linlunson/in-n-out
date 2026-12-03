@@ -66,8 +66,9 @@ class _VpnContainerState extends ConsumerState<VpnManager> {
       tailscale: ref.read(tailscaleSettingProvider).enable,
       running: ref.read(isStartProvider),
       theme: mode,
-      primary: Color(palette.get(40)).toARGB32(),
-      primaryDark: Color(palette.get(80)).toARGB32(),
+      // Light mode takes the brighter tone, dark mode the deeper one.
+      primary: Color(palette.get(80)).toARGB32(),
+      primaryDark: Color(palette.get(40)).toARGB32(),
     );
   }
 

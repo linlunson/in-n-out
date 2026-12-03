@@ -9,6 +9,7 @@ import 'package:fl_clash/providers/routed_probe.dart';
 import 'package:fl_clash/providers/route_state.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/icons/tailscale_glyph.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/probe_start_hold.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
@@ -93,7 +94,6 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard>
                     ),
                     const SizedBox(height: 10),
                     _SwitchTile(
-                      glyph: AppGlyphs.target,
                       title: appLocalizations.tailscale,
                       tailscale: true,
                     ),
@@ -112,8 +112,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard>
                     ),
                     const SizedBox(height: 10),
                     _SwitchTile(
-                      glyph: AppGlyphs.vpn,
-                      title: appLocalizations.vpnTunTitle,
+                      title: 'VPN',
                       tailscale: false,
                     ),
                   ],
@@ -236,12 +235,10 @@ class _NodeGroup extends StatelessWidget {
 /// One power switch at the foot of its node block: a tap flips the feature.
 class _SwitchTile extends ConsumerWidget {
   const _SwitchTile({
-    required this.glyph,
     required this.title,
     required this.tailscale,
   });
 
-  final Glyph glyph;
   final String title;
   final bool tailscale;
 
@@ -251,7 +248,16 @@ class _SwitchTile extends ConsumerWidget {
         ? ref.watch(tailscaleSettingProvider.select((state) => state.enable))
         : ref.watch(vpnSettingProvider.select((state) => state.enable));
     return _PowerTile(
-      glyph: glyph,
+      icon: tailscale
+          ? TailscaleGlyph(
+              size: 18,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            )
+          : GlyphIcon(
+              AppGlyphs.vpn,
+              size: 18,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
       title: title,
       value: value,
       onTap: () {
@@ -287,13 +293,13 @@ void _syncPower(WidgetRef ref) {
 
 class _PowerTile extends StatelessWidget {
   const _PowerTile({
-    required this.glyph,
+    required this.icon,
     required this.title,
     required this.value,
     required this.onTap,
   });
 
-  final Glyph glyph;
+  final Widget icon;
   final String title;
   final bool value;
   final VoidCallback onTap;
@@ -310,11 +316,13 @@ class _PowerTile extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       onTap: onTap,
       semanticLabel: title,
-      child: Row(
+      child: SizedBox(
+        height: 44,
+        child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         spacing: 6,
         children: [
-          GlyphIcon(glyph, size: 18, color: ink),
+          icon,
           Flexible(
             child: Text(
               title,
@@ -326,6 +334,7 @@ class _PowerTile extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

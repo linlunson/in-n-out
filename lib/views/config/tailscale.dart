@@ -3,7 +3,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
-import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/icons/tailscale_glyph.dart';
 import 'package:fl_clash/ui/ui.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
@@ -183,7 +183,7 @@ class _TailscaleStatusItem extends ConsumerWidget {
     return generateSection(
       items: [
         ListItem(
-          leading: const GlyphIcon(AppGlyphs.target),
+          leading: const TailscaleGlyphIcon(size: 18),
           title: Text(address ?? appLocalizations.tailscaleNotOnline),
           subtitle: snapshot == null || snapshot.deviceName.isEmpty
               ? null

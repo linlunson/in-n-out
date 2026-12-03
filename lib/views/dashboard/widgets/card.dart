@@ -88,6 +88,7 @@ class DashboardCardHeader extends StatelessWidget {
   const DashboardCardHeader({
     super.key,
     this.glyph,
+    this.icon,
     required this.title,
     this.leading = const [],
     this.trailing = const [],
@@ -98,6 +99,10 @@ class DashboardCardHeader extends StatelessWidget {
   static const glyphSize = 18.0;
 
   final Glyph? glyph;
+
+  /// A fully custom leading mark; takes precedence over [glyph].
+  final Widget? icon;
+
   final String title;
 
   /// Sits right after the title, before the space that pushes [trailing] out.
@@ -142,7 +147,9 @@ class DashboardCardHeader extends StatelessWidget {
       child: Row(
         spacing: 8,
         children: [
-          if (glyph case final glyph?)
+          if (icon case final icon?)
+            icon
+          else if (glyph case final glyph?)
             GlyphIcon(glyph, size: glyphSize, color: iconColor),
           Expanded(
             child: end.isEmpty
@@ -405,7 +412,7 @@ class DashboardConnectedButton extends StatelessWidget {
               child: Container(
                 clipBehavior: Clip.antiAlias,
                 decoration: ShapeDecoration(
-                  color: Color.lerp(background, colorScheme.primary, amount),
+                  color: Color.lerp(background, colorScheme.primaryContainer, amount),
                   shape: shape,
                 ),
                 child: Material(
@@ -422,7 +429,7 @@ class DashboardConnectedButton extends StatelessWidget {
             );
           },
           child: builder(
-            selected ? colorScheme.onPrimary : colorScheme.onSurfaceVariant,
+            selected ? colorScheme.onPrimaryContainer : colorScheme.onSurfaceVariant,
           ),
         ),
       ),

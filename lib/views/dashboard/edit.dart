@@ -5,6 +5,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/icons/tailscale_glyph.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -578,11 +579,16 @@ class _AddRow extends StatelessWidget {
               shape: AppShape.all(DashboardCorner.badge),
             ),
             child: Center(
-              child: GlyphIcon(
-                item.glyph,
-                size: 20,
-                color: colorScheme.onSurfaceVariant,
-              ),
+              child: item == DashboardWidget.tailscaleStatus
+                  ? TailscaleGlyph(
+                      size: 20,
+                      color: colorScheme.onSurfaceVariant,
+                    )
+                  : GlyphIcon(
+                      item.glyph,
+                      size: 20,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
             ),
           ),
           Expanded(

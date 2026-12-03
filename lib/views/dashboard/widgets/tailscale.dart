@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/providers/providers.dart';
-import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/ui/icons/tailscale_glyph.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
 import 'package:fl_clash/widgets/widgets.dart';
@@ -115,7 +115,10 @@ class _TailscaleStatusCardState extends ConsumerState<TailscaleStatusCard> {
         mainAxisSize: mobile ? MainAxisSize.min : MainAxisSize.max,
         children: [
           DashboardCardHeader(
-            glyph: AppGlyphs.target,
+            icon: TailscaleGlyph(
+              size: DashboardCardHeader.glyphSize,
+              color: colorScheme.onSurfaceVariant,
+            ),
             title: appLocalizations.tailscaleStatusCard,
           ),
           if (address == null) ...[

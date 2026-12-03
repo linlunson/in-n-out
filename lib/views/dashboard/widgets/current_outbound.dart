@@ -191,21 +191,12 @@ class _NodeGroup extends StatelessWidget {
         .toTabular
         .copyWith(color: colorScheme.onSurfaceVariant);
     final address = ip;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          name?.isNotEmpty == true ? name! : '—',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: nameStyle,
-        ),
-        const SizedBox(height: 2),
-        if (loading)
-          SkeletonText(width: 90, style: ipStyle)
-        else if (address != null)
-          Semantics(
+    final nameHeight = (nameStyle.fontSize ?? 14) * 1.25 * 2;
+    final ipHeight = (ipStyle.fontSize ?? 12) * 1.3 + 8;
+    final Widget ipLine = loading
+        ? SkeletonText(width: 90, style: ipStyle)
+        : address != null
+        ? Semantics(
             label: appLocalizations.copy,
             button: true,
             child: InkWell(
@@ -213,20 +204,40 @@ class _NodeGroup extends StatelessWidget {
               customBorder: AppShape.xs,
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
-                child: DashboardFitText(
-                  address,
-                  style: ipStyle,
-                ),
+                child: DashboardFitText(address, style: ipStyle),
               ),
             ),
           )
-        else
-          Text(
+        : Text(
             failed ? appLocalizations.serviceFailed : '—',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: ipStyle.copyWith(color: failed ? colorScheme.error : null),
+          );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          height: nameHeight,
+          child: Align(
+            alignment: AlignmentDirectional.topStart,
+            child: Text(
+              name?.isNotEmpty == true ? name! : '—',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: nameStyle,
+            ),
           ),
+        ),
+        const SizedBox(height: 2),
+        SizedBox(
+          height: ipHeight,
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: ipLine,
+          ),
+        ),
       ],
     );
   }
@@ -316,9 +327,7 @@ class _PowerTile extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       onTap: onTap,
       semanticLabel: title,
-      child: SizedBox(
-        height: 44,
-        child: Row(
+      child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         spacing: 6,
         children: [
@@ -334,7 +343,6 @@ class _PowerTile extends StatelessWidget {
             ),
           ),
         ],
-      ),
       ),
     );
   }

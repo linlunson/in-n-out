@@ -1,0 +1,9 @@
+dependency_overrides:
+  material_ui: 1.7.0
+  # shared_preferences_android must stay at 2.5.x: the Flutter 3.47 engine looks up
+  # pigeon hosts by reflection as "<Api>Registrar", a class only 2.5.x generates
+  # (2.4.x, pinned in the upstream lockfile and built against an older engine,
+  # lacks it -> ClassNotFoundException). 2.5.x ships no consumer ProGuard keep
+  # rules, so the app's proguard-rules.pro keeps io.flutter.plugins.** instead.
+  # Do not "align" this to the upstream lockfile without re-checking both classes.
+  shared_preferences_android: 2.5.1

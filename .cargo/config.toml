@@ -1,0 +1,7 @@
+# fork-local build config (Windows cross-build crutches; see ../STATUS.md)
+# cargo [env] cannot extend, only overwrite (force=true): restate the exact
+# native_toolchain_rust android bindgen args + add -resource-dir (our pypi
+# libclang 18.1.1 carries no resource headers; clang/18 = copied NDK clang/19
+# resource dir). bindgen picks BINDGEN_EXTRA_CLANG_ARGS_<TARGET-with-underscores>.
+[env]
+BINDGEN_EXTRA_CLANG_ARGS_aarch64_linux_android = { force = true, value = "--sysroot=C:/Users/linlunson/dev-tools/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/windows-x86_64/sysroot -IC:/Users/linlunson/dev-tools/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/windows-x86_64/sysroot/usr/include/aarch64-linux-android -resource-dir=C:/Users/linlunson/dev-tools/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/windows-x86_64/lib/clang/18" }

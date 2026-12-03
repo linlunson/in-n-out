@@ -1,0 +1,4 @@
+[submodule "core/Clash.Meta"]
+	path = core/Clash.Meta
+	url = http://10.1.30.221:3000/home/clash-meta-innout.git
+	branch = FlClash

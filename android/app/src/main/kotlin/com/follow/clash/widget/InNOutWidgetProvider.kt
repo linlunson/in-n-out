@@ -96,17 +96,14 @@ class InNOutWidgetProvider : AppWidgetProvider() {
                 primaryDark,
                 night,
             )
-            // A tunnel ring plus a small shield badge: Tailscale rides the
-            // VPN/mihomo channel instead of going out on its own.
+            // The draft: the nine dots sit inside a rounded-square frame when
+            // Tailscale rides the VPN/mihomo channel; the VPN shield stays bare.
             if (tailscaleViaProxy) {
-                val ringInk = if (night) 0xFFFFFFFF.toInt() else primaryDark
-                views.setViewVisibility(R.id.tailscale_tunnel_ring, View.VISIBLE)
-                views.setInt(R.id.tailscale_tunnel_ring, "setColorFilter", ringInk)
-                views.setViewVisibility(R.id.tailscale_tunnel_badge, View.VISIBLE)
-                views.setInt(R.id.tailscale_tunnel_badge, "setColorFilter", ringInk)
+                val frameInk = if (night) 0xFFFFFFFF.toInt() else primaryDark
+                views.setViewVisibility(R.id.tailscale_tunnel_frame, View.VISIBLE)
+                views.setInt(R.id.tailscale_tunnel_frame, "setColorFilter", frameInk)
             } else {
-                views.setViewVisibility(R.id.tailscale_tunnel_ring, View.GONE)
-                views.setViewVisibility(R.id.tailscale_tunnel_badge, View.GONE)
+                views.setViewVisibility(R.id.tailscale_tunnel_frame, View.GONE)
             }
             bindTile(
                 views,

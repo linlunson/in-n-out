@@ -179,6 +179,35 @@ class SetupAction extends _$SetupAction {
 
   static const _appliedRoutesKey = 'innout_tailscale_applied_routes';
 
+  /// Native ServiceController drops a marker with its PID + boot id; a new
+  /// Flutter engine cannot see its runtime, but this file survives the engine
+  /// restart. A stale marker after force-stop/reboot fails the PID/boot check.
+  Future<bool> _tunnelProcessAlive() async {
+    if (!system.isAndroid) {
+      return false;
+    }
+    try {
+      final dir = await appPath.homeDirPath;
+      final candidates = <String>[
+        '$dir/tunnel.running',
+        '/data/user/0/com.follow.clash.dev/files/tunnel.running',
+      ];
+      for (final path in candidates) {
+        final marker = File(path);
+        if (!await marker.exists()) {
+          continue;
+        }
+        final pid = int.tryParse((await marker.readAsString()).trim().split(' ').first);
+        if (pid != null && Directory('/proc/$pid').existsSync()) {
+          return true;
+        }
+      }
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> _updateStartTime() async {
     _startTime = await service?.getRunTime();
     if (_startTime == null && system.isAndroid) {
@@ -214,15 +243,17 @@ class SetupAction extends _$SetupAction {
         ref.read(appSettingProvider).autoRun ||
         ref.read(vpnSettingProvider).enable ||
         ref.read(tailscaleSettingProvider).enable;
-    var serviceAlive = false;
-    for (var attempt = 0; attempt < 30 && system.isAndroid; attempt++) {
-      serviceAlive =
-          (await service?.isVpnActive() ?? false) ||
-          (await service?.isAlive() ?? false);
-      if (serviceAlive) {
-        break;
+    var serviceAlive = await _tunnelProcessAlive();
+    if (!serviceAlive) {
+      for (var attempt = 0; attempt < 30 && system.isAndroid; attempt++) {
+        serviceAlive =
+            (await service?.isVpnActive() ?? false) ||
+            (await service?.isAlive() ?? false);
+        if (serviceAlive) {
+          break;
+        }
+        await Future.delayed(const Duration(milliseconds: 100));
       }
-      await Future.delayed(const Duration(milliseconds: 100));
     }
     if (serviceAlive || _isRunning) {
       // The tunnel is already up: reopening the app only refreshes the UI,

@@ -26,8 +26,10 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlin.coroutines.resume
+import java.io.File
 
 object ServiceController {
+    private const val MARKER = "tunnel.running"
     private val lock = Mutex()
     private var binding: ManagedServiceBinding? = null
 
@@ -109,6 +111,7 @@ object ServiceController {
             vpn = options.enable,
             startedAtMillis = runtime?.startedAtMillis ?: System.currentTimeMillis(),
         )
+        writeRuntimeMarker()
         true
     }
 
@@ -117,7 +120,23 @@ object ServiceController {
         release()
     }
 
+    /** A cross-engine marker: a fresh Flutter engine cannot see our runtime,
+     *  but it can still tell whether the tunnel process is alive. */
+    private fun writeRuntimeMarker() {
+        runCatching {
+            val bootId = File("/proc/sys/kernel/random/boot_id").readText().trim()
+            File(GlobalState.application.filesDir, MARKER).writeText(
+                "${android.os.Process.myPid()} $bootId",
+            )
+        }
+    }
+
+    private fun clearRuntimeMarker() {
+        runCatching { File(GlobalState.application.filesDir, MARKER).delete() }
+    }
+
     private suspend fun tearDownServices() {
+        clearRuntimeMarker()
         binding?.useService { service -> service.stop() }
             ?.onFailure { error ->
                 GlobalState.log("Unable to stop background service: $error")

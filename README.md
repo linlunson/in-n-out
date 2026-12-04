@@ -1,11 +1,11 @@
 # InNOut
 
-FlClash **v0.9.1** 的自用 fork：把 Tailscale（tsnet）做进 mihomo 内核，与机场代理共存。
+InNOut **v1.0.0**（基座 FlClash v0.9.1）：把 Tailscale（tsnet）做进 mihomo 内核，与机场代理共存。
 包名 `com.follow.clash.dev`，应用名/图标为 **InNOut**，仅发布 Android（arm64-v8a / x86_64）。
 
 - 基座：本仓库（FlClash v0.9.1）
-- 内核 fork：[home/clash-meta-innout](http://10.1.30.221:3000/home/clash-meta-innout)（pin `8380d0e7` + tsnet 补丁）
-- Releases：APK 见本仓库 Releases（`v0.9.1-ts11`）
+- 内核 fork：[home/clash-meta-innout](http://10.1.30.221:3000/home/clash-meta-innout)（pin `8380d0e7` + tsnet LocalAPI/急切启动/transport 补丁）
+- Releases：APK 见本仓库 Releases（`v1.0.0`）
 
 **InNOut 增补**
 
@@ -14,7 +14,11 @@ FlClash **v0.9.1** 的自用 fork：把 Tailscale（tsnet）做进 mihomo 内核
 - Dashboard：Status 卡底部 VPN (TUN) / Tailscale 点击开关；Tailscale 状态卡（在线节点 + ping，直连灰/中转橙）
 - 默认不启动；VPN 关 + Tailscale 开 = tailscale-only（TUN 仅承载 tailnet，其余 DIRECT）
 - 后台服务：关闭 App 后 VPN 服务继续运行；重开只显示状态（不重起、不打断隧道），开关状态与运行状态都保留
-- 桌面小组件：2x1，左 VPN 右 Tailscale，图标 + ON/OFF，点击打开 App；配色跟随软件主题（白天/黑夜/自动）与主色
+- 桌面小组件：2x1 / 3x1 / 4x1，左 VPN 右 Tailscale，图标 + 文字（2x1 仅图标），点击打开 App；配色跟随软件主题（白天/黑夜/自动）与主色；Tailscale 套 mihomo 隧道时九点外圆角框标记
+- 快捷设置磁贴：九点 InNOut 图标，点击经 QuickAction 开关服务
+- Tailscale Transport：自动（WireGuard UDP + DERP 回退）/ 仅 DERP（TCP 443）/ DERP WebSocket（TCP 443）
+- Tailscale 套 mihomo 混淆隧道（`dialer-proxy`，默认 PROXY 组；需 UDP 支持节点），仪表盘 Tailscale 卡与设置页均可切换
+- Tools 页 Tailscale 入口置顶；Dashboard Status 卡：Tailscale/翻墙节点名 + IP（点击复制）+ 双开关
 - Allow LAN：局域网设备可经手机 mihomo mixed 端口访问 tailnet 子网（身份=手机 tsnet 节点）
 - 构建：`source /opt/toolchains/env.sh`（构建机），`flutter build apk --release --split-per-abi --target-platform android-arm64`
 

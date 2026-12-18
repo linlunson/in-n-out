@@ -361,6 +361,10 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "close": MessageLookupByLibrary.simpleMessage("关闭"),
     "closeConnections": MessageLookupByLibrary.simpleMessage("关闭连接"),
+    "cnDirectFallback": MessageLookupByLibrary.simpleMessage("国内直连兜底"),
+    "cnDirectFallbackDesc": MessageLookupByLibrary.simpleMessage(
+      "京东、微信等纯国内应用改走直连，不再被 MATCH 送进机场节点，缓解卡顿。",
+    ),
     "color": MessageLookupByLibrary.simpleMessage("颜色"),
     "colorStyle": MessageLookupByLibrary.simpleMessage("配色风格"),
     "columns": MessageLookupByLibrary.simpleMessage("列数"),

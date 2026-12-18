@@ -435,6 +435,12 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
                 tailscaleProxyName.toUpperCase(),
       )
       .toList();
+  // 国内应用直连兜底：京东/微信这类纯国内流量不该被 MATCH 送进机场节点。
+  if (data.cnDirectFallback && !data.tailscaleOnly) {
+    rawConfig['rules'] = applyCnDirectFallback(
+      (rawConfig['rules'] as List).cast<String>(),
+    );
+  }
   if (data.tailscaleOnly) {
     // Tailscale-only mode: the TUN exists just to carry tailnet traffic, so
     // keep the tailscale-targeted rules and send everything else DIRECT.

@@ -366,6 +366,8 @@
   "tailscale": "Tailscale",
   "tailscaleTransport": "Transport",
   "tailscaleViaProxy": "Wrap in mihomo tunnel",
+  "cnDirectFallback": "CN direct fallback",
+  "cnDirectFallbackDesc": "Send JD, WeChat and other mainland apps direct instead of through the proxy, so they stop stuttering.",
   "tailscaleViaProxyDesc": "Sends Tailscale packets through the selected mihomo proxy (UDP-capable nodes only).",
   "tailscaleDialerProxy": "Tunnel proxy",
   "tailscaleDialerProxyDesc": "Group or node used to carry Tailscale; a UDP-capable group such as PROXY is required.",

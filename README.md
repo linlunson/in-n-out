@@ -1,6 +1,6 @@
 # InNOut
 
-InNOut **v1.0.0**（基座 FlClash v0.9.1）：把 Tailscale（tsnet）做进 mihomo 内核，与机场代理共存。
+InNOut **v1.0.1**（基座 FlClash v0.9.1）：把 Tailscale（tsnet）做进 mihomo 内核，与机场代理共存。
 包名 `com.follow.clash.dev`，应用名/图标为 **InNOut**，仅发布 Android（arm64-v8a / x86_64）。
 
 - 基座：本仓库（FlClash v0.9.1）
@@ -16,6 +16,7 @@ InNOut **v1.0.0**（基座 FlClash v0.9.1）：把 Tailscale（tsnet）做进 mi
 - 后台服务：关闭 App 后 VPN 服务继续运行；重开只显示状态（不重起、不打断隧道），开关状态与运行状态都保留
 - 桌面小组件：2x1 / 3x1 / 4x1，左 VPN 右 Tailscale，图标 + 文字（2x1 仅图标），点击打开 App；配色跟随软件主题（白天/黑夜/自动）与主色；Tailscale 套 mihomo 隧道时九点外圆角框标记
 - 快捷设置磁贴：九点 InNOut 图标，点击经 QuickAction 开关服务
+- 国内直连兜底（v1.0.1）：京东/微信/腾讯/阿里/字节/百度/网易 域名 + `GEOIP,CN` 直连规则插在第一条 MATCH 之前，缓解国内应用被送进机场节点导致的卡顿；进阶配置 → 国内直连兜底 可关
 - Tailscale Transport：自动（WireGuard UDP + DERP 回退）/ 仅 DERP（TCP 443）/ DERP WebSocket（TCP 443）
 - Tailscale 套 mihomo 混淆隧道（`dialer-proxy`，默认 PROXY 组；需 UDP 支持节点），仪表盘 Tailscale 卡与设置页均可切换
 - Tools 页 Tailscale 入口置顶；Dashboard Status 卡：Tailscale/翻墙节点名 + IP（点击复制）+ 双开关

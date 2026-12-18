@@ -3,6 +3,7 @@ export 'app_ports.dart';
 export 'backup.dart';
 export 'changelog.dart';
 export 'cidr.dart';
+export 'cn_direct_rules.dart';
 export 'compute.dart';
 export 'constant.dart';
 export 'context.dart';

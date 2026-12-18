@@ -2930,6 +2930,26 @@ class AppLocalizations {
     );
   }
 
+  /// `CN direct fallback`
+  String get cnDirectFallback {
+    return Intl.message(
+      'CN direct fallback',
+      name: 'cnDirectFallback',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Send JD, WeChat and other mainland apps direct instead of through the proxy, so they stop stuttering.`
+  String get cnDirectFallbackDesc {
+    return Intl.message(
+      'Send JD, WeChat and other mainland apps direct instead of through the proxy, so they stop stuttering.',
+      name: 'cnDirectFallbackDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Sends Tailscale packets through the selected mihomo proxy (UDP-capable nodes only).`
   String get tailscaleViaProxyDesc {
     return Intl.message(

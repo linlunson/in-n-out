@@ -366,6 +366,8 @@
   "tailscale": "Tailscale",
   "tailscaleTransport": "传输模式",
   "tailscaleViaProxy": "套进 mihomo 混淆隧道",
+  "cnDirectFallback": "国内直连兜底",
+  "cnDirectFallbackDesc": "京东、微信等纯国内应用改走直连，不再被 MATCH 送进机场节点，缓解卡顿。",
   "tailscaleViaProxyDesc": "Tailscale 流量经指定 mihomo 代理转发（节点需支持 UDP）。",
   "tailscaleDialerProxy": "隧道代理",
   "tailscaleDialerProxyDesc": "承载 Tailscale 的组或节点，需支持 UDP（如 PROXY）。",

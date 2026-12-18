@@ -613,6 +613,7 @@ class SetupAction extends _$SetupAction {
             ? setupState.matchTarget
             : lastMatchTarget(profileBase.base.matchRules),
         safeMode: ref.read(safeModeProvider),
+        cnDirectFallback: ref.read(appSettingProvider).cnDirectFallback,
         tailscale: tailscale,
         tailscaleOnly: !ref.read(vpnSettingProvider).enable && tailscale.enable,
         tailscaleStateDir: await appPath.tailscalePath,

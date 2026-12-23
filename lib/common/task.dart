@@ -312,6 +312,34 @@ Future<RealProfile> _makeRealProfileTask(MakeRealProfileState data) async {
       rawConfig['dns']['nameserver'] = [...nameserver, systemDns];
     }
   }
+  // Plain-DNS guarantee: mihomo races every nameserver in parallel and only
+  // fails when all of them fail (batchExchange, core dns/util.go). A profile
+  // whose resolvers are all DoH/DoT therefore dies wholesale when the mobile
+  // network resets those TLS connections — the "all DNS requests failed"
+  // storm that makes DNS-heavy apps (JD, WeChat) crawl while AMDC-style
+  // apps stay fast. Appending two public plain resolvers hands every query
+  // an extra lane that TLS resets cannot take out, without touching the
+  // profile's own choices. Skipped when a bare-IP nameserver already
+  // exists: explicit configuration wins.
+  const plainDnsGuards = ['223.5.5.5', '119.29.29.29'];
+  final dnsSection = rawConfig['dns'] is Map
+      ? Map<String, dynamic>.from(rawConfig['dns'] as Map)
+      : <String, dynamic>{};
+  final dnsNameservers = (dnsSection['nameserver'] as List? ?? const [])
+      .map((entry) => entry.toString())
+      .toList();
+  final hasPlainResolver = dnsNameservers.any((entry) {
+    final trimmed = entry.trim();
+    if (trimmed.isEmpty || trimmed.contains('://')) {
+      return false;
+    }
+    final host = trimmed.split(':').first;
+    return RegExp(r'^\d{1,3}(\.\d{1,3}){3}$').hasMatch(host);
+  });
+  if (!hasPlainResolver) {
+    dnsSection['nameserver'] = [...dnsNameservers, ...plainDnsGuards];
+    rawConfig['dns'] = dnsSection;
+  }
   if (data.safeMode) {
     rawConfig['listeners'] = [];
     rawConfig['tunnels'] = [];

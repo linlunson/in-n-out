@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/images/icon.png" width="112" alt="InNOut">
+</p>
+
 # InNOut
 
 InNOut **v1.1.0**（基座 FlClash v0.9.1）：把 Tailscale（tsnet）做进 mihomo 内核，与机场代理共存。
@@ -6,6 +10,19 @@ InNOut **v1.1.0**（基座 FlClash v0.9.1）：把 Tailscale（tsnet）做进 mi
 - 基座：本仓库（FlClash v0.9.1）
 - 内核 fork：[home/clash-meta-innout](http://10.1.30.221:3000/home/clash-meta-innout)（GitHub 镜像 [linlunson/clash-meta-innout](https://github.com/linlunson/clash-meta-innout)，pin `30119bb5`＝`c40eff6d` 同树内容仅移除上游 .github 工具目录：tsnet LocalAPI/急切启动/transport 拆分拨号 + `[DNS] SLOW` 诊断）
 - Releases：Forgejo 本仓库 / [GitHub Releases](https://github.com/linlunson/in-n-out/releases)（APK arm64 + x64 双架构）
+
+**截图**（隐私项已打码；节点名与延迟为演示数据）
+
+<p align="center">
+  <img src="assets/screenshots/dashboard.png" width="210" alt="Dashboard">
+  <img src="assets/screenshots/proxies.png" width="210" alt="Proxies">
+  <img src="assets/screenshots/tailscale.png" width="210" alt="Tailscale settings">
+</p>
+<p align="center">
+  <img src="assets/screenshots/dashboard_cards.png" width="210" alt="Dashboard cards">
+  <img src="assets/screenshots/tailscale_transport.png" width="210" alt="Tailscale transport">
+  <img src="assets/screenshots/tools.png" width="210" alt="Tools">
+</p>
 
 **版本沿革**
 

@@ -213,8 +213,9 @@ func handleStartTun(callbacks TunCallbacks, fd int, stack, address, dns, options
 }
 
 var (
-	dnsUpdateMu  sync.Mutex
-	dnsUpdateSeq atomic.Uint64
+	dnsUpdateMu   sync.Mutex
+	dnsUpdateSeq  atomic.Uint64
+	dnsUpdateLast string
 )
 
 func handleUpdateDns(value string) {
@@ -231,6 +232,13 @@ func handleUpdateDns(value string) {
 		if seq != dnsUpdateSeq.Load() {
 			return
 		}
+		// The network observer can re-push the identical list (a flap
+		// re-registers the same servers); re-flushing the whole DNS cache
+		// for an unchanged value only costs resolution latency.
+		if value == dnsUpdateLast {
+			return
+		}
+		dnsUpdateLast = value
 		log.Infoln("[DNS] updateDns %s", value)
 		dns.UpdateSystemDNS(addr)
 		dns.FlushCacheWithDefaultResolver()

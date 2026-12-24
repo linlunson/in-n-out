@@ -118,17 +118,43 @@ internal class NetworkObserveModule(private val service: Service) : ServiceModul
             .orEmpty()
             .map { address -> address.asSocketAddressText(DNS_PORT) }
             .distinct()
-        if (dnsList != currentDnsList) {
+        // A freshly appeared network has no dnsServers until its link
+        // properties land; pushing the empty list in between makes the core
+        // flush its whole DNS cache and briefly run without system resolvers.
+        // Keep the last known-good list instead.
+        if (dnsList != currentDnsList && (dnsList.isNotEmpty() || currentDnsList.isEmpty())) {
             currentDnsList = dnsList
             Core.updateDNS(dnsList.joinToString(","))
         }
         val network = preferred?.key ?: return
         // Sockets protected onto the network we left stay bound to it; closing
-        // them makes apps reconnect now instead of after a TCP timeout.
+        // them makes apps reconnect now instead of after a TCP timeout. A
+        // re-registration of the same transport (the connectivity stack
+        // recreates Network objects on VPN flaps) is not "leaving": tearing
+        // every live connection down there would kill app keep-alives every
+        // flap. Only reset when the old network is really gone or the
+        // transport changed underneath us.
         if (currentNetwork != null && currentNetwork != network) {
-            Core.resetNetwork()
+            val oldGone = !networkInfos.containsKey(currentNetwork)
+            val transportChanged =
+                transportKey(currentNetwork) != transportKey(network)
+            if (oldGone || transportChanged) {
+                Core.resetNetwork()
+            }
         }
         currentNetwork = network
+    }
+
+    private fun transportKey(network: Network?): String {
+        if (network == null) return ""
+        val caps = connectivity?.getNetworkCapabilities(network) ?: return ""
+        return when {
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "wifi"
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "eth"
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "cell"
+            caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> "vpn"
+            else -> "other"
+        }
     }
 
     override fun stop() {

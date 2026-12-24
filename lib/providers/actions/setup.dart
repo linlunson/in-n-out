@@ -46,6 +46,14 @@ class SetupAction extends _$SetupAction {
   /// the tunnel down just because tsnet re-announces the same subnets.
   var _tunnelStartedThisSession = false;
 
+  /// True while [restartVpn] tears the tunnel down and back up. The stop
+  /// inside a restart is transient: [_setLocalRunning] must not forget the
+  /// applied tailnet routes then. Otherwise the next identical snapshot
+  /// announcement (the poll fires every 30s) looks like a change again, the
+  /// tunnel restarts forever, and every restart kills all app connections —
+  /// the 30s teardown loop behind the crawling JD/WeChat on mobile data.
+  var _restartingTunnel = false;
+
   bool get _isRunning => _startTime != null && _startTime!.isBeforeNow;
 
   @override
@@ -131,8 +139,10 @@ class SetupAction extends _$SetupAction {
     if (!running) {
       _startTime = null;
       _tunnelStartedThisSession = false;
-      _appliedTailscaleRoutes = null;
-      unawaited(_forgetAppliedRoutes());
+      if (!_restartingTunnel) {
+        _appliedTailscaleRoutes = null;
+        unawaited(_forgetAppliedRoutes());
+      }
       debouncer.cancel(FunctionTag.applyProfile);
       _pendingForceApply = false;
       _updateRunTime();
@@ -390,8 +400,13 @@ class SetupAction extends _$SetupAction {
     if (!ref.read(isStartProvider)) {
       return;
     }
-    await setRunning(false);
-    await setRunning(true);
+    _restartingTunnel = true;
+    try {
+      await setRunning(false);
+      await setRunning(true);
+    } finally {
+      _restartingTunnel = false;
+    }
   }
 
   void _rollbackRunning(_RunRequest request) {

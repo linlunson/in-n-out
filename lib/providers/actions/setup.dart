@@ -843,16 +843,6 @@ class SetupAction extends _$SetupAction {
       _ => null,
     };
     final yamlString = realProfile?.yaml ?? '';
-    // InNOut diagnostic (2026-10-23): one line that proves which build ran
-    // and whether the assembled yaml still mentions the virtual Tailscale
-    // outbound, so phone logs settle the "guard missing vs. rule smuggled
-    // in elsewhere" question without guessing.
-    commonPrint.log(
-      '[INN-DIAG] build=innout-ts yaml_len=${yamlString.length} '
-      'has_tailscale=${yamlString.contains('Tailscale')} '
-      'first_rule=${yamlString.split('\nrules:\n').elementAtOrNull(1)?.split('\n').elementAtOrNull(0) ?? 'n/a'}',
-      logLevel: LogLevel.warning,
-    );
     final yamlMd5 = realProfile?.md5 ?? '';
     if (!profileFailed && yamlMd5 == globalState.lastConfigMd5 && !force) {
       _appliedInputs = inputs;

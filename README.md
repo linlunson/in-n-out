@@ -1,11 +1,20 @@
 # InNOut
 
-InNOut **v1.0.1**（基座 FlClash v0.9.1）：把 Tailscale（tsnet）做进 mihomo 内核，与机场代理共存。
+InNOut **v1.1.0**（基座 FlClash v0.9.1）：把 Tailscale（tsnet）做进 mihomo 内核，与机场代理共存。
 包名 `com.follow.clash.dev`，应用名/图标为 **InNOut**，仅发布 Android（arm64-v8a / x86_64）。
 
 - 基座：本仓库（FlClash v0.9.1）
-- 内核 fork：[home/clash-meta-innout](http://10.1.30.221:3000/home/clash-meta-innout)（pin `8380d0e7` + tsnet LocalAPI/急切启动/transport 补丁）
-- Releases：APK 见本仓库 Releases（`v1.0.0`）
+- 内核 fork：[home/clash-meta-innout](http://10.1.30.221:3000/home/clash-meta-innout)（GitHub 镜像 [linlunson/clash-meta-innout](https://github.com/linlunson/clash-meta-innout)，pin `c40eff6d`：tsnet LocalAPI/急切启动/transport 拆分拨号 + `[DNS] SLOW` 诊断）
+- Releases：Forgejo 本仓库 / [GitHub Releases](https://github.com/linlunson/in-n-out/releases)（APK arm64 + x64 双架构）
+
+**版本沿革**
+
+- **v1.1.0**（2026-12-24）：清理与发布——移除调试诊断 `[INN-DIAG]`；「关于」页项目链接与应用内检查更新改指本仓库；子模块地址改相对路径（Forgejo/GitHub 双平台可用）。
+- v1.0.4（2026-12-24）：修复隧道每 30 秒拆建死循环——tailscale 快照轮询重复公告同一批子网路由，`restartVpn` 的瞬时停机清掉了已应用路由守卫，导致每次公告都触发整条隧道重建，TUN 内全部 TCP 连接每 30 秒被杀一遍（京东/微信卡顿真根因；瞬时重启不再清守卫）。
+- v1.0.3（2026-12-24）：网络观察不再把「同一网络重新注册」误判为「离开旧网络」而 reset；`updateDns` 同值去重；内核新增 `[DNS] SLOW` 慢查询诊断（>300ms，15s 去重）。
+- v1.0.2（2026-12-23）：明文 DNS 兜底——配置组装强制保证至少一条裸 IP 解析器（223.5.5.5 / 119.29.29.29），DoH-only 配置在移动网络上不再整体阵亡。
+- v1.0.1（2026-12-18）：国内直连兜底（见下）。
+- v1.0.0（2026-12-18）：Tailscale 集成基线冻结。
 
 **InNOut 增补**
 
@@ -21,7 +30,7 @@ InNOut **v1.0.1**（基座 FlClash v0.9.1）：把 Tailscale（tsnet）做进 mi
 - Tailscale 套 mihomo 混淆隧道（`dialer-proxy`，默认 PROXY 组；需 UDP 支持节点），仪表盘 Tailscale 卡与设置页均可切换
 - Tools 页 Tailscale 入口置顶；Dashboard Status 卡：Tailscale/翻墙节点名 + IP（点击复制）+ 双开关
 - Allow LAN：局域网设备可经手机 mihomo mixed 端口访问 tailnet 子网（身份=手机 tsnet 节点）
-- 构建：`source /opt/toolchains/env.sh`（构建机），`flutter build apk --release --split-per-abi --target-platform android-arm64`
+- 构建：`source /opt/toolchains/env.sh`（构建机），`flutter build apk --release --split-per-abi --target-platform android-arm64,android-x64 --dart-define-from-file=env.json`
 
 以下为上游 FlClash README。
 

@@ -14,14 +14,9 @@ InNOut **v1.1.0**（基座 FlClash v0.9.1）：把 Tailscale（tsnet）做进 mi
 **截图**（隐私项已打码；节点名与延迟为演示数据）
 
 <p align="center">
-  <img src="assets/screenshots/dashboard.png" width="210" alt="Dashboard">
-  <img src="assets/screenshots/proxies.png" width="210" alt="Proxies">
-  <img src="assets/screenshots/tailscale.png" width="210" alt="Tailscale settings">
-</p>
-<p align="center">
-  <img src="assets/screenshots/dashboard_cards.png" width="210" alt="Dashboard cards">
-  <img src="assets/screenshots/tailscale_transport.png" width="210" alt="Tailscale transport">
-  <img src="assets/screenshots/tools.png" width="210" alt="Tools">
+  <img src="assets/screenshots/dashboard.png" width="230" alt="Dashboard">
+  <img src="assets/screenshots/dashboard_cards.png" width="230" alt="Dashboard cards">
+  <img src="assets/screenshots/tailscale.png" width="230" alt="Tailscale settings">
 </p>
 
 **版本沿革**

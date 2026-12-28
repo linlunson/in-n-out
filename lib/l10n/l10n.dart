@@ -2930,6 +2930,16 @@ class AppLocalizations {
     );
   }
 
+  /// `Wrap in tunnel`
+  String get tailscaleViaProxyShort {
+    return Intl.message(
+      'Wrap in tunnel',
+      name: 'tailscaleViaProxyShort',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `CN direct fallback`
   String get cnDirectFallback {
     return Intl.message(

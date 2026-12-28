@@ -121,6 +121,7 @@ class _TailscaleStatusCardState extends ConsumerState<TailscaleStatusCard> {
               color: colorScheme.onSurfaceVariant,
             ),
             title: appLocalizations.tailscaleStatusCard,
+            trailing: [if (enable) const _ViaMihomoSwitch()],
           ),
           if (address == null) ...[
             SizedBox(height: mobile ? 10 : 8),
@@ -145,20 +146,16 @@ class _TailscaleStatusCardState extends ConsumerState<TailscaleStatusCard> {
               ),
             ],
           ],
-          if (enable) ...[
-            const SizedBox(height: 10),
-            const _ViaMihomoTile(),
-          ],
         ],
       ),
     );
   }
 }
 
-/// The Tailscale-in-mihomo switch: when on, every tsnet packet rides the
-/// selected mihomo proxy instead of going out on its own.
-class _ViaMihomoTile extends ConsumerWidget {
-  const _ViaMihomoTile();
+/// The Tailscale-in-mihomo switch, in the card's header: when on, every tsnet
+/// packet rides the selected mihomo proxy instead of going out on its own.
+class _ViaMihomoSwitch extends ConsumerWidget {
+  const _ViaMihomoSwitch();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -170,10 +167,13 @@ class _ViaMihomoTile extends ConsumerWidget {
     final ink = value
         ? colorScheme.onPrimaryContainer
         : colorScheme.onSurfaceVariant;
+    final style = AppTextStyle.caption1
+        .of(context, emphasized: true)
+        .copyWith(color: ink);
     return DashboardBlock(
       radius: DashboardCorner.tab,
       color: value ? colorScheme.primaryContainer : null,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       onTap: () {
         ref
             .read(tailscaleSettingProvider.notifier)
@@ -184,25 +184,17 @@ class _ViaMihomoTile extends ConsumerWidget {
       },
       semanticLabel: appLocalizations.tailscaleViaProxy,
       child: Row(
-        spacing: 6,
+        mainAxisSize: MainAxisSize.min,
+        spacing: 5,
         children: [
-          GlyphIcon(AppGlyphs.shuffle, size: 16, color: ink),
-          Expanded(
-            child: Text(
-              appLocalizations.tailscaleViaProxy,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyle.footnote
-                  .of(context, emphasized: true)
-                  .copyWith(color: ink),
-            ),
-          ),
+          GlyphIcon(AppGlyphs.shuffle, size: 14, color: ink),
           Text(
-            value ? 'ON' : 'OFF',
-            style: AppTextStyle.caption1
-                .of(context, emphasized: true)
-                .copyWith(color: ink),
+            appLocalizations.tailscaleViaProxyShort,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: style,
           ),
+          Text(value ? 'ON' : 'OFF', style: style),
         ],
       ),
     );

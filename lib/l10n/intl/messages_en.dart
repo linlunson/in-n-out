@@ -1839,6 +1839,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "tailscaleViaProxy": MessageLookupByLibrary.simpleMessage(
       "Wrap in mihomo tunnel",
     ),
+    "tailscaleViaProxyShort": MessageLookupByLibrary.simpleMessage(
+      "Wrap in tunnel",
+    ),
     "tailscaleViaProxyDesc": MessageLookupByLibrary.simpleMessage(
       "Sends Tailscale packets through the selected mihomo proxy (UDP-capable nodes only).",
     ),

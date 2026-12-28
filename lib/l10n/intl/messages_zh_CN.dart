@@ -1423,6 +1423,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "tailscaleUdp": MessageLookupByLibrary.simpleMessage("UDP"),
     "tailscaleViaProxy": MessageLookupByLibrary.simpleMessage("套进 mihomo 混淆隧道"),
+    "tailscaleViaProxyShort": MessageLookupByLibrary.simpleMessage("套进混淆隧道"),
     "tailscaleViaProxyDesc": MessageLookupByLibrary.simpleMessage(
       "Tailscale 流量经指定 mihomo 代理转发（节点需支持 UDP）。",
     ),

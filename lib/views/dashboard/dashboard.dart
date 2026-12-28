@@ -7,6 +7,8 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'edit.dart';
@@ -156,7 +158,6 @@ class _DesktopDashboard extends ConsumerWidget {
           start: base.start + inset,
           end: base.end + inset,
         );
-        double spanWidth(int span) => column * span + gap * (span - 1);
 
         final cards = <(int, double?, Widget)>[];
         for (final widget in widgets) {
@@ -226,53 +227,19 @@ class _DesktopDashboard extends ConsumerWidget {
           }
         }
 
-        final rows = <List<(int, double?, Widget)>>[];
-        var row = <(int, double?, Widget)>[];
-        var used = 0;
-        for (final card in cards) {
-          final span = math.min(card.$1, columns);
-          if (used + span > columns && row.isNotEmpty) {
-            rows.add(row);
-            row = [];
-            used = 0;
-          }
-          row.add((span, card.$2, card.$3));
-          used += span;
-        }
-        if (row.isNotEmpty) {
-          rows.add(row);
-        }
         return SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: padding,
-          child: Column(
-            spacing: gap,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: _Masonry(
+            spans: [for (final card in cards) math.min(card.$1, columns)],
+            columns: columns,
+            gap: gap,
             children: [
-              for (final row in rows)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: gap,
-                  children: [
-                    for (var i = 0; i < row.length; i++)
-                      SizedBox(
-                        width: spanWidth(
-                          row[i].$1 +
-                              (i == row.length - 1
-                                  ? columns -
-                                        row.fold<int>(
-                                          0,
-                                          (sum, card) => sum + card.$1,
-                                        )
-                                  : 0),
-                        ),
-                        child: RepaintBoundary(
-                          child: row[i].$2 == null
-                              ? row[i].$3
-                              : SizedBox(height: row[i].$2, child: row[i].$3),
-                        ),
-                      ),
-                  ],
+              for (final card in cards)
+                RepaintBoundary(
+                  child: card.$2 == null
+                      ? card.$3
+                      : SizedBox(height: card.$2, child: card.$3),
                 ),
             ],
           ),
@@ -360,4 +327,132 @@ class _MobileDashboard extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// Lays cards out in columns: every child keeps its own height and lands on
+/// the shortest stretch of columns its span fits, so a tall card (the tailnet
+/// peer list) no longer sets the height of its whole row.
+class _Masonry extends MultiChildRenderObjectWidget {
+  const _Masonry({
+    required this.spans,
+    required this.columns,
+    required this.gap,
+    required super.children,
+  });
+
+  final List<int> spans;
+  final int columns;
+  final double gap;
+
+  @override
+  _RenderMasonry createRenderObject(BuildContext context) =>
+      _RenderMasonry(spans: spans, columns: columns, gap: gap);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderMasonry renderObject) {
+    renderObject
+      ..spans = spans
+      ..columns = columns
+      ..gap = gap;
+  }
+}
+
+class _MasonryParentData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderMasonry extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _MasonryParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _MasonryParentData> {
+  _RenderMasonry({
+    required List<int> spans,
+    required int columns,
+    required double gap,
+  }) : _spans = spans,
+       _columns = columns,
+       _gap = gap;
+
+  List<int> _spans;
+  int _columns;
+  double _gap;
+
+  set spans(List<int> value) {
+    if (listEquals(_spans, value)) {
+      return;
+    }
+    _spans = value;
+    markNeedsLayout();
+  }
+
+  set columns(int value) {
+    if (_columns == value) {
+      return;
+    }
+    _columns = value;
+    markNeedsLayout();
+  }
+
+  set gap(double value) {
+    if (_gap == value) {
+      return;
+    }
+    _gap = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _MasonryParentData) {
+      child.parentData = _MasonryParentData();
+    }
+  }
+
+  @override
+  void performLayout() {
+    final width = constraints.maxWidth;
+    final column = (width - _gap * (_columns - 1)) / _columns;
+    final bottoms = List<double>.filled(_columns, 0);
+    var child = firstChild;
+    var index = 0;
+    while (child != null) {
+      final span = index < _spans.length ? _spans[index].clamp(1, _columns) : 1;
+      child.layout(
+        BoxConstraints.tightFor(width: column * span + _gap * (span - 1)),
+        parentUsesSize: true,
+      );
+      var best = 0;
+      var bestY = double.infinity;
+      for (var start = 0; start + span <= _columns; start++) {
+        var y = 0.0;
+        for (var k = start; k < start + span; k++) {
+          y = math.max(y, bottoms[k]);
+        }
+        if (y < bestY) {
+          bestY = y;
+          best = start;
+        }
+      }
+      final parentData = child.parentData! as _MasonryParentData;
+      parentData.offset = Offset(best * (column + _gap), bestY);
+      for (var k = best; k < best + span; k++) {
+        bottoms[k] = bestY + child.size.height + _gap;
+      }
+      child = parentData.nextSibling;
+      index++;
+    }
+    var height = 0.0;
+    for (final bottom in bottoms) {
+      if (bottom > 0) {
+        height = math.max(height, bottom - _gap);
+      }
+    }
+    size = constraints.constrain(Size(width, height));
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
 }

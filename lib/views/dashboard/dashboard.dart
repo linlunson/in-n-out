@@ -6,7 +6,6 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -47,14 +46,8 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
   @override
   Widget build(BuildContext context) {
     final platform = widget.platform ?? SupportPlatform.currentPlatform;
-    final viewSize = ref.watch(viewSizeProvider);
-    final sideWidth = ref.watch(sideWidthProvider);
     final scale = math.max(1.0, MediaQuery.textScalerOf(context).scale(1));
-    final size = Size(viewSize.width - sideWidth, viewSize.height) / scale;
-    final editable = !DashboardDensity.of(size).isDesktop;
-    if (!editable) {
-      _editing = false;
-    }
+    const editable = true;
     final editing = _editing;
     final gap = cardSpacingOf(context, ref.watch(viewModeProvider));
     final appLocalizations = context.appLocalizations;
@@ -88,18 +81,25 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
           return DashboardDensityScope(
             density: layout,
             scale: scale,
-            child: layout.isDesktop
+            child: layout.isDesktop && !editing
                 ? _DesktopDashboard(
                     platform: platform,
                     columns: dashboardColumnsOf(room.width),
                     gap: gap,
                   )
-                : _MobileDashboard(
-                    platform: platform,
-                    gap: gap,
-                    editing: editing,
-                    cardKeyOf: _cardKeyOf,
-                    onDone: () => _setEditing(false),
+                : DashboardDensityScope(
+                    // The phone editor (and its cards) also serves the desktop
+                    // edit mode, so it always lays out in the mobile density.
+                    density: DashboardDensity.mobile,
+                    scale: scale,
+                    child: _MobileDashboard(
+                      platform: platform,
+                      gap: gap,
+                      editing: editing,
+                      cardKeyOf: _cardKeyOf,
+                      onDone: () => _setEditing(false),
+                      includeVpnButton: layout.isDesktop,
+                    ),
                   ),
           );
         },
@@ -108,10 +108,10 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
   }
 }
 
-/// Four columns fill the window, the tables taking what the rows above them
-/// leave. A window too short for the tables, and every two column one, gets
-/// the summary cards instead, so no list scrolls inside a page that scrolls.
-class _DesktopDashboard extends StatelessWidget {
+/// Four columns of cards from the same widget list the phone edits. The
+/// status card's blocks end in a switch tile, so its row is taller than the
+/// old fixed height — otherwise the blocks overflow the card's bottom edge.
+class _DesktopDashboard extends ConsumerWidget {
   const _DesktopDashboard({
     required this.platform,
     required this.columns,
@@ -123,7 +123,7 @@ class _DesktopDashboard extends StatelessWidget {
   final double gap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final density = DashboardDensityScope.of(context);
     final compact = density.isCompact;
     final scale = DashboardDensityScope.scaleOf(context);
@@ -133,11 +133,19 @@ class _DesktopDashboard extends StatelessWidget {
       24,
       24 + MediaQuery.paddingOf(context).bottom,
     );
-    final topHeight = (compact ? 176 : 208) * scale;
+    final topHeight = (compact ? 184.0 : 192.0) + 24 * scale;
     final controlHeight = (compact ? 56 : 64) * scale;
     final middleHeight = (compact ? 152 : 176) * scale;
     final tablesHeight = connectionsTableMinHeight(density, scale);
-    final summaryHeight = (compact ? 112 : 120) * scale;
+    final saved = ref.watch(
+      dashboardStateProvider.select((state) => state.dashboardWidgets),
+    );
+    final widgets = [
+      for (final widget in saved)
+        if (widget.platforms.contains(platform) &&
+            widget != DashboardWidget.vpnTailscale)
+          widget,
+    ];
     return LayoutBuilder(
       builder: (context, constraints) {
         final room =
@@ -148,138 +156,125 @@ class _DesktopDashboard extends StatelessWidget {
           start: base.start + inset,
           end: base.end + inset,
         );
-        double span(int columns) => column * columns + gap * (columns - 1);
-        Widget row(List<(int, Widget)> cards) => Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: gap,
-          children: [
-            for (final (columns, card) in cards)
-              SizedBox(
-                width: span(columns),
-                child: RepaintBoundary(child: card),
-              ),
-          ],
-        );
-        Widget sized(double height, Widget child) =>
-            SizedBox(height: height, child: child);
-        final switches =
-            DashboardWidget.networkTakeover.platforms.contains(platform)
-            ? const [
-                (1, NetworkTakeoverTile(TakeoverSwitch.systemProxy)),
-                (1, NetworkTakeoverTile(TakeoverSwitch.tun)),
-              ]
-            : const [(2, VpnTile())];
-        final half = columns ~/ 2;
-        final summaries = row([
-          (half, const ConnectionStatsCard()),
-          (half, const ProxyGroupsSummaryCard()),
-        ]);
-        if (columns == 2) {
-          return SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: padding,
-            child: Column(
-              spacing: gap,
-              children: [
-                sized(
-                  topHeight,
-                  const RepaintBoundary(child: CurrentOutboundCard()),
+        double spanWidth(int span) => column * span + gap * (span - 1);
+
+        final cards = <(int, double?, Widget)>[];
+        for (final widget in widgets) {
+          switch (widget) {
+            case DashboardWidget.currentOutbound:
+              cards.add((2, topHeight, const CurrentOutboundCard()));
+            case DashboardWidget.networkSpeed:
+              cards.add((
+                2,
+                topHeight,
+                Row(
+                  spacing: gap,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: const [
+                    Expanded(
+                      child: RepaintBoundary(
+                        child: SpeedCard(direction: TrafficDirection.upload),
+                      ),
+                    ),
+                    Expanded(
+                      child: RepaintBoundary(
+                        child: SpeedCard(direction: TrafficDirection.download),
+                      ),
+                    ),
+                  ],
                 ),
-                sized(
-                  topHeight,
-                  row(const [
-                    (1, SpeedCard(direction: TrafficDirection.upload)),
-                    (1, SpeedCard(direction: TrafficDirection.download)),
-                  ]),
+              ));
+            case DashboardWidget.outboundMode:
+              cards.add((2, controlHeight, const OutboundModeBar()));
+            case DashboardWidget.vpnButton:
+              cards.add((2, controlHeight, const VpnTile()));
+            case DashboardWidget.networkTakeover:
+              cards.add((
+                2,
+                controlHeight,
+                Row(
+                  spacing: gap,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: const [
+                    Expanded(
+                      child: NetworkTakeoverTile(TakeoverSwitch.systemProxy),
+                    ),
+                    Expanded(child: NetworkTakeoverTile(TakeoverSwitch.tun)),
+                  ],
                 ),
-                sized(
-                  controlHeight,
-                  const RepaintBoundary(child: OutboundModeBar()),
-                ),
-                sized(controlHeight, row(switches)),
-                sized(
-                  middleHeight,
-                  row(const [(1, IntranetIpCard()), (1, ProfilesCard())]),
-                ),
-                sized(
-                  middleHeight,
-                  row(const [(1, ServiceStatusCard()), (1, MemoryInfo())]),
-                ),
-                sized(summaryHeight, summaries),
-              ],
-            ),
-          );
+              ));
+            case DashboardWidget.intranetIp:
+              cards.add((1, middleHeight, const IntranetIpCard()));
+            case DashboardWidget.profiles:
+              cards.add((1, middleHeight, const ProfilesCard()));
+            case DashboardWidget.serviceStatus:
+              cards.add((
+                column >= _memoryColumnMin * scale ? 1 : 2,
+                middleHeight,
+                const ServiceStatusCard(),
+              ));
+            case DashboardWidget.memoryInfo:
+              cards.add((1, middleHeight, const MemoryInfo()));
+            case DashboardWidget.tailscaleStatus:
+              cards.add((2, null, const TailscaleStatusCard()));
+            case DashboardWidget.connectionStats:
+              cards.add((2, tablesHeight, const ConnectionsTableCard()));
+            case DashboardWidget.proxyGroups:
+              cards.add((2, tablesHeight, const ProxyGroupsCard()));
+            case DashboardWidget.vpnTailscale:
+              break;
+          }
         }
-        final rows = [
-          sized(
-            topHeight,
-            row(const [
-              (2, CurrentOutboundCard()),
-              (1, SpeedCard(direction: TrafficDirection.upload)),
-              (1, SpeedCard(direction: TrafficDirection.download)),
-            ]),
-          ),
-          sized(
-            controlHeight,
-            row([(2, const OutboundModeBar()), ...switches]),
-          ),
-          sized(
-            middleHeight,
-            row([
-              (1, const IntranetIpCard()),
-              (1, const ProfilesCard()),
-              if (column >= _memoryColumnMin * scale) ...[
-                (1, const ServiceStatusCard()),
-                (1, const MemoryInfo()),
-              ] else
-                (2, const ServiceStatusCard()),
-            ]),
-          ),
-        ];
-        final rowsHeight =
-            padding.vertical +
-            topHeight +
-            controlHeight +
-            middleHeight +
-            gap * 3;
-        final tablesFit = constraints.maxHeight >= rowsHeight + tablesHeight;
-        final fills = constraints.maxHeight >= rowsHeight + summaryHeight;
+
+        final rows = <List<(int, double?, Widget)>>[];
+        var row = <(int, double?, Widget)>[];
+        var used = 0;
+        for (final card in cards) {
+          final span = math.min(card.$1, columns);
+          if (used + span > columns && row.isNotEmpty) {
+            rows.add(row);
+            row = [];
+            used = 0;
+          }
+          row.add((span, card.$2, card.$3));
+          used += span;
+        }
+        if (row.isNotEmpty) {
+          rows.add(row);
+        }
         return SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          child: SizedBox(
-            height: fills ? constraints.maxHeight : null,
-            child: Padding(
-              padding: padding,
-              child: Column(
-                spacing: gap,
-                children: [
-                  ...rows,
-                  if (tablesFit)
-                    Expanded(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: gap,
-                        children: const [
-                          Expanded(
-                            flex: 3,
-                            child: RepaintBoundary(
-                              child: ConnectionsTableCard(),
-                            ),
-                          ),
-                          Expanded(
-                            flex: 2,
-                            child: RepaintBoundary(child: ProxyGroupsCard()),
-                          ),
-                        ],
+          padding: padding,
+          child: Column(
+            spacing: gap,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final row in rows)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: gap,
+                  children: [
+                    for (var i = 0; i < row.length; i++)
+                      SizedBox(
+                        width: spanWidth(
+                          row[i].$1 +
+                              (i == row.length - 1
+                                  ? columns -
+                                        row.fold<int>(
+                                          0,
+                                          (sum, card) => sum + card.$1,
+                                        )
+                                  : 0),
+                        ),
+                        child: RepaintBoundary(
+                          child: row[i].$2 == null
+                              ? row[i].$3
+                              : SizedBox(height: row[i].$2, child: row[i].$3),
+                        ),
                       ),
-                    )
-                  else if (fills)
-                    Expanded(child: summaries)
-                  else
-                    sized(summaryHeight, summaries),
-                ],
-              ),
-            ),
+                  ],
+                ),
+            ],
           ),
         );
       },
@@ -294,6 +289,7 @@ class _MobileDashboard extends ConsumerWidget {
     required this.editing,
     required this.cardKeyOf,
     required this.onDone,
+    this.includeVpnButton = false,
   });
 
   final SupportPlatform platform;
@@ -301,6 +297,11 @@ class _MobileDashboard extends ConsumerWidget {
   final bool editing;
   final GlobalKey Function(DashboardWidget widget) cardKeyOf;
   final VoidCallback onDone;
+
+  /// Desktop edit mode keeps the vpnButton card, which its grid renders as
+  /// the VPN tile; the phone hides it because the status card carries the
+  /// same switch.
+  final bool includeVpnButton;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -322,7 +323,8 @@ class _MobileDashboard extends ConsumerWidget {
               for (final widget in saved)
                 if (widget.platforms.contains(platform) &&
                     widget != DashboardWidget.vpnTailscale &&
-                    widget != DashboardWidget.vpnButton)
+                    (includeVpnButton ||
+                        widget != DashboardWidget.vpnButton))
                   widget,
             ];
             if (editing) {
@@ -333,6 +335,7 @@ class _MobileDashboard extends ConsumerWidget {
                 padding: EdgeInsets.fromLTRB(side, top, side, bottom),
                 gap: gap,
                 onDone: onDone,
+                includeVpnButton: includeVpnButton,
               );
             }
             return SliverPadding(

@@ -40,6 +40,7 @@ class DashboardEditor extends ConsumerStatefulWidget {
     required this.padding,
     required this.gap,
     required this.onDone,
+    this.includeVpnButton = false,
   });
 
   final SupportPlatform platform;
@@ -50,6 +51,7 @@ class DashboardEditor extends ConsumerStatefulWidget {
   final EdgeInsets padding;
   final double gap;
   final VoidCallback onDone;
+  final bool includeVpnButton;
 
   @override
   ConsumerState<DashboardEditor> createState() => _DashboardEditorState();
@@ -162,7 +164,7 @@ class _DashboardEditorState extends ConsumerState<DashboardEditor>
       for (final card in DashboardWidget.values)
         if (card.platforms.contains(widget.platform) &&
             card != DashboardWidget.vpnTailscale &&
-            card != DashboardWidget.vpnButton &&
+            (widget.includeVpnButton || card != DashboardWidget.vpnButton) &&
             !shown.contains(card))
           card,
     ];

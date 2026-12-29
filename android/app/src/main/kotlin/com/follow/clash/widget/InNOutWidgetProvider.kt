@@ -176,7 +176,9 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             var ringW = 0f
             var ringH = 0f
             var ringRadius = 0f
-            val ringStroke = 2f * density
+            // The ring's line is heavier on the tunnel state; it thickens
+            // inwards so the margin to the block edge stays put.
+            val ringStroke = (if (phone) 4f else 6f) * density
             if (!small) {
                 // Wide layouts carry the Tailscale label; drop to "Tail" when
                 // the full name does not fit its block.

@@ -8,12 +8,6 @@
     android:paddingTop="8.6dp"
     android:paddingBottom="8.6dp">
 
-    <ImageView
-        android:id="@+id/widget_floor"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:scaleType="fitXY"
-        android:src="@drawable/innout_widget_tile_shape" />
 
     <ImageView
         android:id="@+id/widget_merged_bg"
@@ -42,24 +36,6 @@
                 android:layout_height="match_parent"
                 android:scaleType="fitXY"
                 android:src="@drawable/innout_widget_tile_shape" />
-
-            <ImageView
-                android:id="@+id/tailscale_tunnel_frame_wide"
-                android:layout_width="116dp"
-                android:layout_height="36dp"
-                android:layout_gravity="center"
-                android:scaleType="fitXY"
-                android:src="@drawable/innout_widget_tunnel_frame_wide"
-                android:visibility="gone" />
-
-            <ImageView
-                android:id="@+id/tailscale_tunnel_frame"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:layout_gravity="center"
-                android:scaleType="fitXY"
-                android:src="@drawable/innout_widget_tunnel_frame"
-                android:visibility="gone" />
 
             <ImageView
                 android:id="@+id/tailscale_icon"

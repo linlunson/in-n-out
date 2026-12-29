@@ -35,7 +35,7 @@ InNOut **v1.1.0**（基座 FlClash v0.9.1）：把 Tailscale（tsnet）做进 mi
 - Dashboard：Status 卡底部 VPN (TUN) / Tailscale 点击开关；Tailscale 状态卡（在线节点 + ping，直连灰/中转橙）
 - 默认不启动；VPN 关 + Tailscale 开 = tailscale-only（TUN 仅承载 tailnet，其余 DIRECT）
 - 后台服务：关闭 App 后 VPN 服务继续运行；重开只显示状态（不重起、不打断隧道），开关状态与运行状态都保留
-- 桌面小组件：2x1 / 3x1 / 4x1，左 Tailscale 右「混淆」；块体与桌面两个图标等大（无外圈环）；窄（<160dp）仅图标、宽布局图标+文字；点击打开 App；配色跟随软件主题（白天/黑夜/自动）与主色；Tailscale 套 mihomo 隧道时九点图标加圆角方框（3x1/4x1 宽框套住图标+文字）
+- 桌面小组件：2x1 / 3x1 / 4x1，左 Tailscale 右「混淆」；块体与桌面两个图标等大（无外圈环）；窄（<160dp）仅图标、宽布局图标+文字；点击打开 App；配色跟随软件主题（白天/黑夜/自动）与主色；Tailscale 套 mihomo 隧道（viaProxy）且双开时两块合并成一整块
 - 快捷设置磁贴：九点 InNOut 图标，点击经 QuickAction 开关服务
 - 国内直连兜底：单条 `GEOIP,CN,DIRECT` 插在第一条 MATCH 之前（2026-12-28 由 24 条国内域名清单精简而来），默认关；进阶配置 → 国内直连兜底 可开
 - 访问控制：默认白名单模式（只让列表内的 App 进入 TUN，其余走系统直连）

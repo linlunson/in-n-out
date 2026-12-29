@@ -50,6 +50,10 @@ class _VpnContainerState extends ConsumerState<VpnManager> {
         _syncWidget();
       },
     );
+    ref.listenManual(
+      tailscaleSettingProvider.select((s) => s.viaProxy),
+      (_, _) => _syncWidget(),
+    );
     ref.listenManual(isStartProvider, (_, _) => _syncWidget());
     ref.listenManual(
       themeSettingProvider.select((s) => (s.themeMode, s.primaryColor)),

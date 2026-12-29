@@ -7,7 +7,14 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
+import android.graphics.Typeface
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import com.follow.clash.MainActivity
@@ -21,7 +28,11 @@ class InNOutWidgetProvider : AppWidgetProvider() {
         appWidgetIds: IntArray,
     ) {
         for (id in appWidgetIds) {
-            appWidgetManager.updateAppWidget(id, buildViews(context, widthOf(context, id)))
+            val options = appWidgetManager.getAppWidgetOptions(id)
+            appWidgetManager.updateAppWidget(
+                id,
+                buildViews(context, options.widthDp(), options.heightDp()),
+            )
         }
     }
 
@@ -33,7 +44,7 @@ class InNOutWidgetProvider : AppWidgetProvider() {
     ) {
         appWidgetManager.updateAppWidget(
             appWidgetId,
-            buildViews(context, newOptions.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)),
+            buildViews(context, newOptions.widthDp(), newOptions.heightDp()),
         )
     }
 
@@ -41,19 +52,22 @@ class InNOutWidgetProvider : AppWidgetProvider() {
         private const val PREFS = "innout_widget"
         private val DEFAULT_PRIMARY = 0xFFA855F7.toInt()
         private const val SMALL_MAX_WIDTH_DP = 160
-        // Root padding that lines the block up with the two icons below it:
-        // phone launchers inset the host box far less than the tablet one.
+        // Root padding that lines the block up with the icons below it: phone
+        // launchers hand the widget a box that nearly fills the cell, the
+        // tablet launcher insets it much more.
         private const val PHONE_INSET_H_DP = 3.4f
         private const val PHONE_INSET_V_DP = 8.6f
         private const val TABLET_INSET_H_DP = 15f
         private const val TABLET_INSET_V_DP = 12f
+        private const val TILE_GAP_DP = 6f
         private val FLOOR_DARK = 0xFF1F1E1E.toInt()
         private val FLOOR_LIGHT = 0xFFF7F7FA.toInt()
 
-        private fun widthOf(context: Context, id: Int): Int =
-            AppWidgetManager.getInstance(context)
-                .getAppWidgetOptions(id)
-                .getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+        private fun Bundle.widthDp(): Int =
+            getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+
+        private fun Bundle.heightDp(): Int =
+            getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
 
         fun updateAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
@@ -64,11 +78,15 @@ class InNOutWidgetProvider : AppWidgetProvider() {
                 return
             }
             for (id in ids) {
-                manager.updateAppWidget(id, buildViews(context, widthOf(context, id)))
+                val options = manager.getAppWidgetOptions(id)
+                manager.updateAppWidget(
+                    id,
+                    buildViews(context, options.widthDp(), options.heightDp()),
+                )
             }
         }
 
-        fun buildViews(context: Context, widthDp: Int = 0): RemoteViews {
+        fun buildViews(context: Context, widthDp: Int = 0, heightDp: Int = 0): RemoteViews {
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val vpn = prefs.getBoolean("vpn", false)
             val tailscale = prefs.getBoolean("tailscale", false)
@@ -89,10 +107,6 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             val layout = if (small) R.layout.innout_widget_small
             else R.layout.innout_widget_wide
             val views = RemoteViews(context.packageName, layout)
-            // The block under the tiles is sized to the icon footprint. Phone
-            // launchers (OPPO) hand the widget a box that nearly fills the
-            // cells; the tablet launcher insets it much more, so the root
-            // padding follows the screen class.
             val density = context.resources.displayMetrics.density
             val phone =
                 context.resources.configuration.smallestScreenWidthDp < 600
@@ -105,6 +119,50 @@ class InNOutWidgetProvider : AppWidgetProvider() {
                 (insetHdp * density).roundToInt(),
                 (insetVdp * density).roundToInt(),
             )
+            // Geometry of the content block in px, for the cut-out below.
+            val geometry = widthDp > 0 && heightDp > 0
+            val contentW = widthDp * density - 2 * insetHdp * density
+            val contentH = heightDp * density - 2 * insetVdp * density
+            val tileW = (contentW - TILE_GAP_DP * density) / 2f
+            val tileH = contentH
+            val radiusPx = 16f * density
+            // Tailscale riding the tunnel: a rounded-square cut-out sits over
+            // the nine-dot icon and shows the wallpaper through the block.
+            val cut = tailscaleViaProxy && tailscale && geometry
+            val merged = tailscaleViaProxy && tailscale && vpn
+            // The wide rows keep the cut-out inside the icon's own slot: the
+            // label starts 15dp right of the icon centre, so 26dp fits with a gap.
+            val holeSize = (if (small) 40f else 26f) * density
+            val holeRadius = 10f * density
+            val holeCx = holeCenterX(context, small, tileW, density)
+            val holeCy = tileH / 2f
+
+            if (merged) {
+                val bmp = if (geometry) {
+                    blockBitmap(
+                        contentW.roundToInt(), contentH.roundToInt(), tileColor,
+                        radiusPx, holeCx, holeCy, holeSize, holeRadius,
+                    )
+                } else {
+                    null
+                }
+                if (bmp != null) {
+                    views.setImageViewBitmap(R.id.widget_merged_bg, bmp)
+                } else {
+                    views.setInt(R.id.widget_merged_bg, "setColorFilter", tileColor)
+                }
+                views.setViewVisibility(R.id.widget_merged_bg, View.VISIBLE)
+            } else {
+                views.setViewVisibility(R.id.widget_merged_bg, View.GONE)
+            }
+            val tileBmp = if (cut && !merged) {
+                blockBitmap(
+                    tileW.roundToInt(), tileH.roundToInt(), tileColor,
+                    radiusPx, holeCx, holeCy, holeSize, holeRadius,
+                )
+            } else {
+                null
+            }
             bindTile(
                 views,
                 R.id.tailscale_tile_bg,
@@ -114,15 +172,9 @@ class InNOutWidgetProvider : AppWidgetProvider() {
                 tileColor,
                 primaryDark,
                 night,
+                bitmap = tileBmp,
+                hideBg = merged,
             )
-            // Both channels on: the gap between the two accent tiles disappears,
-            // so the widget reads as one continuous VPN channel.
-            if (tailscaleViaProxy && tailscale && vpn) {
-                views.setViewVisibility(R.id.widget_merged_bg, View.VISIBLE)
-                views.setInt(R.id.widget_merged_bg, "setColorFilter", tileColor)
-            } else {
-                views.setViewVisibility(R.id.widget_merged_bg, View.GONE)
-            }
             bindTile(
                 views,
                 R.id.vpn_tile_bg,
@@ -132,6 +184,7 @@ class InNOutWidgetProvider : AppWidgetProvider() {
                 tileColor,
                 primaryDark,
                 night,
+                hideBg = merged,
             )
             val intent = Intent(context, MainActivity::class.java)
             val pending = PendingIntent.getActivity(
@@ -144,6 +197,63 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             return views
         }
 
+        /// The cut-out is centred on the nine-dot icon: the tile centre in the
+        /// icon-only layout, the icon centre of the centred icon+label group in
+        /// the wide layout.
+        private fun holeCenterX(
+            context: Context,
+            small: Boolean,
+            tileW: Float,
+            density: Float,
+        ): Float {
+            if (small) {
+                return tileW / 2f
+            }
+            val text = context.getString(R.string.widget_tailscale)
+            val paint = Paint().apply {
+                typeface = Typeface.DEFAULT_BOLD
+                textSize = TypedValue.applyDimension(
+                    TypedValue.COMPLEX_UNIT_SP,
+                    12f,
+                    context.resources.displayMetrics,
+                )
+            }
+            val pad = 2f * density
+            val group = 18f * density + 6f * density + paint.measureText(text)
+            return pad + (tileW - 2 * pad - group) / 2f + 9f * density
+        }
+
+        private fun blockBitmap(
+            width: Int,
+            height: Int,
+            color: Int,
+            radius: Float,
+            holeCx: Float,
+            holeCy: Float,
+            holeSize: Float,
+            holeRadius: Float,
+        ): Bitmap? {
+            if (width <= 0 || height <= 0) {
+                return null
+            }
+            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+            paint.color = color
+            canvas.drawRoundRect(
+                0f, 0f, width.toFloat(), height.toFloat(), radius, radius, paint,
+            )
+            if (holeSize > 0f) {
+                paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
+                val half = holeSize / 2f
+                canvas.drawRoundRect(
+                    holeCx - half, holeCy - half, holeCx + half, holeCy + half,
+                    holeRadius, holeRadius, paint,
+                )
+            }
+            return bitmap
+        }
+
         private fun bindTile(
             views: RemoteViews,
             bgId: Int,
@@ -153,6 +263,8 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             primary: Int,
             primaryDark: Int,
             night: Boolean,
+            bitmap: Bitmap? = null,
+            hideBg: Boolean = false,
         ) {
             // The icon follows the label: white on the filled tile, black on
             // the transparent one.
@@ -165,12 +277,21 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             // The tile always carries a block: accent when on, the quiet floor
             // tone when off. Nothing sits between the two tiles, so a gap shows
             // the wallpaper as-is.
-            views.setViewVisibility(bgId, View.VISIBLE)
-            views.setInt(
-                bgId,
-                "setColorFilter",
-                if (on) primary else if (night) FLOOR_DARK else FLOOR_LIGHT,
-            )
+            when {
+                hideBg -> views.setViewVisibility(bgId, View.GONE)
+                bitmap != null -> {
+                    views.setImageViewBitmap(bgId, bitmap)
+                    views.setViewVisibility(bgId, View.VISIBLE)
+                }
+                else -> {
+                    views.setViewVisibility(bgId, View.VISIBLE)
+                    views.setInt(
+                        bgId,
+                        "setColorFilter",
+                        if (on) primary else if (night) FLOOR_DARK else FLOOR_LIGHT,
+                    )
+                }
+            }
         }
     }
 }

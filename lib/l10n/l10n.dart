@@ -2960,10 +2960,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Send JD, WeChat and other mainland apps direct instead of through the proxy, so they stop stuttering.`
+  /// `Insert GEOIP,CN,DIRECT before the first MATCH so mainland IPs go direct instead of through the proxy.`
   String get cnDirectFallbackDesc {
     return Intl.message(
-      'Send JD, WeChat and other mainland apps direct instead of through the proxy, so they stop stuttering.',
+      'Insert GEOIP,CN,DIRECT before the first MATCH so mainland IPs go direct instead of through the proxy.',
       name: 'cnDirectFallbackDesc',
       desc: '',
       args: [],

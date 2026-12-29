@@ -459,7 +459,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "CN direct fallback",
     ),
     "cnDirectFallbackDesc": MessageLookupByLibrary.simpleMessage(
-      "Send JD, WeChat and other mainland apps direct instead of through the proxy, so they stop stuttering.",
+      "Insert GEOIP,CN,DIRECT before the first MATCH so mainland IPs go direct instead of through the proxy.",
     ),
     "color": MessageLookupByLibrary.simpleMessage("Color"),
     "colorStyle": MessageLookupByLibrary.simpleMessage("Color style"),

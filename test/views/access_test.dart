@@ -498,6 +498,7 @@ void main() {
       seedAccessControl(
         const AccessControlProps(
           enable: true,
+          mode: AccessControlMode.rejectSelected,
           rejectList: ['com.android.settings'],
         ),
       );

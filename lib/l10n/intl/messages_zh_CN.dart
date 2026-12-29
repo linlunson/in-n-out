@@ -363,7 +363,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "closeConnections": MessageLookupByLibrary.simpleMessage("关闭连接"),
     "cnDirectFallback": MessageLookupByLibrary.simpleMessage("国内直连兜底"),
     "cnDirectFallbackDesc": MessageLookupByLibrary.simpleMessage(
-      "京东、微信等纯国内应用改走直连，不再被 MATCH 送进机场节点，缓解卡顿。",
+      "在第一条 MATCH 前插入一条 GEOIP,CN,DIRECT，让国内 IP 直连、不走机场节点。",
     ),
     "color": MessageLookupByLibrary.simpleMessage("颜色"),
     "colorStyle": MessageLookupByLibrary.simpleMessage("配色风格"),

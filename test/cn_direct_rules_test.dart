@@ -3,28 +3,25 @@ import 'package:fl_clash/common/task.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// 京东/微信这类纯国内应用被订阅末尾的 `MATCH,<代理>` 送进机场节点后
-/// 延迟翻倍、QUIC 回退 TCP，表现为卡顿。兜底规则必须插在 MATCH 之前，
-/// 且不能重复插入、不能在没有 MATCH 时丢失。
+/// 订阅末尾的 `MATCH,<代理>` 会把国内 IP 也送进机场节点。兜底只有一条
+/// GEOIP,CN,DIRECT，必须插在 MATCH 之前、不重复插入、没有 MATCH 时追加。
 void main() {
-  test('fallback lands before the MATCH rule', () {
-    final rules = [
+  test('fallback is a single GEOIP,CN,DIRECT inserted before MATCH', () {
+    final out = applyCnDirectFallback([
       'DOMAIN-SUFFIX,example.com,PROXY',
       'MATCH,PROXY',
-    ];
-    final out = applyCnDirectFallback(rules);
+    ]);
+    expect(cnDirectFallbackRules(), ['GEOIP,CN,DIRECT']);
+    final geoAt = out.indexOf('GEOIP,CN,DIRECT');
     final matchAt = out.indexWhere((r) => r.startsWith('MATCH'));
-    final jdAt = out.indexWhere((r) => r == 'DOMAIN-SUFFIX,jd.com,DIRECT');
-    final geoAt = out.indexWhere((r) => r == 'GEOIP,CN,DIRECT');
-    expect(jdAt, greaterThanOrEqualTo(0));
-    expect(geoAt, greaterThan(jdAt));
+    expect(geoAt, greaterThanOrEqualTo(0));
     expect(matchAt, greaterThan(geoAt));
   });
 
   test('appends when the profile has no MATCH', () {
     final out = applyCnDirectFallback(['DOMAIN-SUFFIX,example.com,PROXY']);
     expect(out.last, 'GEOIP,CN,DIRECT');
-    expect(out.length, 1 + cnDirectFallbackRules().length);
+    expect(out.length, 2);
   });
 
   test('is idempotent', () {
@@ -38,7 +35,8 @@ void main() {
     expect(out.last, 'MATCH,节点-A');
   });
 
-  test('profile assembly inserts the fallback before MATCH', () async {
+  test('profile assembly inserts the fallback before MATCH when enabled',
+      () async {
     final res = await makeRealProfileTask(
       const MakeRealProfileState(
         profilesPath: '/tmp',
@@ -53,13 +51,14 @@ void main() {
         rules: [],
         addedRules: [],
         defaultUA: 'test',
+        cnDirectFallback: true,
       ),
     );
     final yaml = res.yaml;
     final matchAt = yaml.indexOf('MATCH,PROXY');
-    final jdAt = yaml.indexOf('DOMAIN-SUFFIX,jd.com,DIRECT');
-    expect(jdAt, greaterThan(0));
-    expect(matchAt, greaterThan(jdAt));
+    final geoAt = yaml.indexOf('GEOIP,CN,DIRECT');
+    expect(geoAt, greaterThan(0));
+    expect(matchAt, greaterThan(geoAt));
   });
 
   test('cnDirectFallback=false leaves the profile alone', () async {
@@ -77,9 +76,8 @@ void main() {
         rules: [],
         addedRules: [],
         defaultUA: 'test',
-        cnDirectFallback: false,
       ),
     );
-    expect(res.yaml.contains('DOMAIN-SUFFIX,jd.com,DIRECT'), isFalse);
+    expect(res.yaml.contains('GEOIP,CN,DIRECT'), isFalse);
   });
 }

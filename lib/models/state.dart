@@ -239,8 +239,8 @@ abstract class MakeRealProfileState with _$MakeRealProfileState {
     // rules survive and everything else goes DIRECT, so the TUN carries the
     // tailnet without proxying any other traffic.
     @Default(false) bool tailscaleOnly,
-    // 国内应用直连兜底：在第一条 MATCH 前插入国内域名/CN IP 直连规则。
-    @Default(true) bool cnDirectFallback,
+    // 国内 IP 直连兜底：在第一条 MATCH 前插入一条 GEOIP,CN,DIRECT。
+    @Default(false) bool cnDirectFallback,
     // Absolute state dir resolved on the main isolate (plugins are unusable
     // inside `compute`), shared with the Dart LocalAPI reader.
     @Default('') String tailscaleStateDir,

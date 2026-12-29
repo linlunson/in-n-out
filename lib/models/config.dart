@@ -255,7 +255,7 @@ abstract class AppSettingProps with _$AppSettingProps {
     List<String> userAgents,
     @Default(defaultFilters) List<Filter> filters,
     @Default(false) bool hideIp,
-    @Default(true) bool cnDirectFallback,
+    @Default(false) bool cnDirectFallback,
     @Default(false) bool editorLineWrap,
     @Default(EditorFontSize.standard) EditorFontSize editorFontSize,
     @Default([]) List<String> serviceOrder,
@@ -278,7 +278,7 @@ abstract class AppSettingProps with _$AppSettingProps {
 abstract class AccessControlProps with _$AccessControlProps {
   const factory AccessControlProps({
     @Default(false) bool enable,
-    @Default(AccessControlMode.rejectSelected) AccessControlMode mode,
+    @Default(AccessControlMode.acceptSelected) AccessControlMode mode,
     @Default([]) List<String> acceptList,
     @Default([]) List<String> rejectList,
     @Default(AccessSortType.none) AccessSortType sort,

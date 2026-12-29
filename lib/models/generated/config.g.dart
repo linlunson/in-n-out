@@ -61,7 +61,7 @@ _AppSettingProps _$AppSettingPropsFromJson(
           .toList() ??
       defaultFilters,
   hideIp: json['hideIp'] as bool? ?? false,
-  cnDirectFallback: json['cnDirectFallback'] as bool? ?? true,
+  cnDirectFallback: json['cnDirectFallback'] as bool? ?? false,
   editorLineWrap: json['editorLineWrap'] as bool? ?? false,
   editorFontSize:
       $enumDecodeNullable(_$EditorFontSizeEnumMap, json['editorFontSize']) ??
@@ -161,7 +161,7 @@ _AccessControlProps _$AccessControlPropsFromJson(Map<String, dynamic> json) =>
       enable: json['enable'] as bool? ?? false,
       mode:
           $enumDecodeNullable(_$AccessControlModeEnumMap, json['mode']) ??
-          AccessControlMode.rejectSelected,
+          AccessControlMode.acceptSelected,
       acceptList:
           (json['acceptList'] as List<dynamic>?)
               ?.map((e) => e as String)

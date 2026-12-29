@@ -34,7 +34,14 @@ class _VpnContainerState extends ConsumerState<VpnManager> {
         }
       },
     );
-    ref.listenManual(vpnSettingProvider.select((s) => s.enable), (_, _) {
+    ref.listenManual(vpnSettingProvider.select((s) => s.enable), (_, next) {
+      if (!next && ref.read(tailscaleSettingProvider).viaProxy) {
+        // The tunnel is a mihomo dialer-proxy: once the VPN is off, the
+        // Tailscale-in-tunnel switch cannot stay on.
+        ref
+            .read(tailscaleSettingProvider.notifier)
+            .update((state) => state.copyWith(viaProxy: false));
+      }
       _syncWidget();
     });
     ref.listenManual(

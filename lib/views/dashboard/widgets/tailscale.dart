@@ -161,9 +161,14 @@ class _ViaMihomoSwitch extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final appLocalizations = context.appLocalizations;
     final colorScheme = context.colorScheme;
-    final value = ref.watch(
+    final rawValue = ref.watch(
       tailscaleSettingProvider.select((state) => state.viaProxy),
     );
+    final vpnEnabled = ref.watch(
+      vpnSettingProvider.select((state) => state.enable),
+    );
+    // Rides mihomo, so it is only live while the VPN itself is.
+    final value = rawValue && vpnEnabled;
     final ink = value
         ? colorScheme.onPrimaryContainer
         : colorScheme.onSurfaceVariant;
@@ -175,6 +180,9 @@ class _ViaMihomoSwitch extends ConsumerWidget {
       color: value ? colorScheme.primaryContainer : null,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       onTap: () {
+        if (!vpnEnabled) {
+          return;
+        }
         ref
             .read(tailscaleSettingProvider.notifier)
             .update((state) => state.copyWith(viaProxy: !value));

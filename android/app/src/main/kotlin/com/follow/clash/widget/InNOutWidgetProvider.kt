@@ -59,7 +59,7 @@ class InNOutWidgetProvider : AppWidgetProvider() {
         private const val PHONE_INSET_H_DP = 3.4f
         private const val PHONE_INSET_V_DP = 8.6f
         private const val TABLET_INSET_H_DP = 15f
-        private const val TABLET_INSET_V_DP = 12f
+        private const val TABLET_INSET_V_DP = 9.4f
         // Launcher icon metrics (icon size, gap between columns) in dp: the
         // blocks line up with the icon columns through these.
         private const val PHONE_ICON_DP = 59.2f
@@ -166,7 +166,8 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             val naturalGapPx = NATURAL_GAP_DP * density
             val naturalCenter = (contentW - naturalGapPx) / 4f
             val radius = 16f * density
-            val tunnel = tailscaleViaProxy && tailscale
+            // A tunnel ring only makes sense while the VPN itself is up.
+            val tunnel = tailscaleViaProxy && tailscale && vpn
             val blocks = ArrayList<Block>()
             var shiftTs = 0f
             var shiftVpn = 0f
@@ -179,11 +180,12 @@ class InNOutWidgetProvider : AppWidgetProvider() {
                 // the full name does not fit its block.
                 val margin = context.resources.getDimension(R.dimen.widget_label_margin)
                 val iconPx = context.resources.getDimension(R.dimen.widget_icon)
-                var label = context.getString(R.string.widget_tailscale)
+                // The 3x1 block is too narrow for the full name.
+                var label = if (cells == 3) SHORT_LABEL
+                    else context.getString(R.string.widget_tailscale)
                 var labelW = measureText(context, label)
                 if (tunnel) {
                     ringH = 36f * density
-                    ringRadius = 12f * density
                     val top = (contentH - ringH) / 2f
                     val fullGroup = iconPx + margin + labelW
                     val centered = 2f * (naturalCenter - top)
@@ -229,7 +231,6 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             } else {
                 // Icon-only row.
                 ringH = 40f * density
-                ringRadius = 10f * density
                 val top = (contentH - ringH) / 2f
                 if (tunnel) {
                     // Widen the ring (centred) until its left margin equals
@@ -249,6 +250,11 @@ class InNOutWidgetProvider : AppWidgetProvider() {
                 }
             }
             val ringCx = naturalCenter + shiftTs
+            if (ringW > 0f) {
+                // Concentric corners: the ring's radius shrinks by the same
+                // margin its straight sides keep from the block edge.
+                ringRadius = maxOf(0f, radius - (ringCx - ringW / 2f))
+            }
             val bitmap = drawBlocks(
                 contentW.roundToInt(),
                 contentH.roundToInt(),

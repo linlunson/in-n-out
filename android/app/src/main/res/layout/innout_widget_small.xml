@@ -3,16 +3,22 @@
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/innout_widget_bg_light">
+    android:paddingStart="3.4dp"
+    android:paddingEnd="3.4dp"
+    android:paddingTop="8.6dp"
+    android:paddingBottom="8.6dp">
+
+    <ImageView
+        android:id="@+id/widget_floor"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:src="@drawable/innout_widget_tile_shape" />
 
     <ImageView
         android:id="@+id/widget_merged_bg"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginStart="8dp"
-        android:layout_marginEnd="8dp"
-        android:layout_marginTop="6dp"
-        android:layout_marginBottom="6dp"
         android:scaleType="fitXY"
         android:src="@drawable/innout_widget_tile_shape"
         android:visibility="gone" />
@@ -22,75 +28,69 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp"
-        android:paddingTop="6dp"
-        android:paddingBottom="6dp">
+        android:orientation="horizontal">
 
-    <FrameLayout
-        android:id="@+id/tailscale_tile"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1">
-
-        <ImageView
-            android:id="@+id/tailscale_tile_bg"
-            android:layout_width="match_parent"
+        <FrameLayout
+            android:id="@+id/tailscale_tile"
+            android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:scaleType="fitXY"
-            android:src="@drawable/innout_widget_tile_shape" />
-        <ImageView
-            android:id="@+id/tailscale_tunnel_frame_wide"
-            android:layout_width="116dp"
-            android:layout_height="36dp"
-            android:layout_gravity="center"
-            android:scaleType="fitXY"
-            android:src="@drawable/innout_widget_tunnel_frame_wide"
-            android:visibility="gone" />
+            android:layout_weight="1">
 
+            <ImageView
+                android:id="@+id/tailscale_tile_bg"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitXY"
+                android:src="@drawable/innout_widget_tile_shape" />
 
-                <ImageView
-            android:id="@+id/tailscale_tunnel_frame"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_gravity="center"
-            android:scaleType="fitXY"
-            android:src="@drawable/innout_widget_tunnel_frame"
-            android:visibility="gone" />
+            <ImageView
+                android:id="@+id/tailscale_tunnel_frame_wide"
+                android:layout_width="116dp"
+                android:layout_height="36dp"
+                android:layout_gravity="center"
+                android:scaleType="fitXY"
+                android:src="@drawable/innout_widget_tunnel_frame_wide"
+                android:visibility="gone" />
 
-<ImageView
-            android:id="@+id/tailscale_icon"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_gravity="center"
-            android:contentDescription="@string/widget_tailscale"
-            android:src="@drawable/ic_widget_tailscale" />
+            <ImageView
+                android:id="@+id/tailscale_tunnel_frame"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_gravity="center"
+                android:scaleType="fitXY"
+                android:src="@drawable/innout_widget_tunnel_frame"
+                android:visibility="gone" />
 
-    </FrameLayout>
+            <ImageView
+                android:id="@+id/tailscale_icon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:contentDescription="@string/widget_tailscale"
+                android:src="@drawable/ic_widget_tailscale" />
+        </FrameLayout>
 
-    <FrameLayout
-        android:id="@+id/vpn_tile"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_marginStart="6dp"
-        android:layout_weight="1">
-
-        <ImageView
-            android:id="@+id/vpn_tile_bg"
-            android:layout_width="match_parent"
+        <FrameLayout
+            android:id="@+id/vpn_tile"
+            android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:scaleType="fitXY"
-            android:src="@drawable/innout_widget_tile_shape" />
+            android:layout_marginStart="6dp"
+            android:layout_weight="1">
 
-        <ImageView
-            android:id="@+id/vpn_icon"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_gravity="center"
-            android:contentDescription="@string/widget_vpn"
-            android:src="@drawable/ic_widget_vpn" />
-    </FrameLayout>
-</LinearLayout>
+            <ImageView
+                android:id="@+id/vpn_tile_bg"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitXY"
+                android:src="@drawable/innout_widget_tile_shape" />
+
+            <ImageView
+                android:id="@+id/vpn_icon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:contentDescription="@string/widget_vpn"
+                android:src="@drawable/ic_widget_vpn" />
+        </FrameLayout>
+    </LinearLayout>
 </FrameLayout>
-

@@ -12,6 +12,7 @@ import android.view.View
 import android.widget.RemoteViews
 import com.follow.clash.MainActivity
 import com.follow.clash.R
+import kotlin.math.roundToInt
 
 class InNOutWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(
@@ -40,9 +41,12 @@ class InNOutWidgetProvider : AppWidgetProvider() {
         private const val PREFS = "innout_widget"
         private val DEFAULT_PRIMARY = 0xFFA855F7.toInt()
         private const val SMALL_MAX_WIDTH_DP = 160
-        // Must match the wide layout's insets (widget_row padding / floor
-        // margins) and the 6dp gap between the two tiles.
-        private const val CONTENT_INSET_H_DP = 15
+        // Root padding that lines the block up with the two icons below it:
+        // phone launchers inset the host box far less than the tablet one.
+        private const val PHONE_INSET_H_DP = 3.4f
+        private const val PHONE_INSET_V_DP = 8.6f
+        private const val TABLET_INSET_H_DP = 15f
+        private const val TABLET_INSET_V_DP = 12f
         private const val TILE_GAP_DP = 6
         private const val WIDE_FRAME_MIN_TILE_DP = 120
         private val FLOOR_DARK = 0xFF1F1E1E.toInt()
@@ -87,22 +91,27 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             val layout = if (small) R.layout.innout_widget_small
             else R.layout.innout_widget_wide
             val views = RemoteViews(context.packageName, layout)
-            if (small) {
-                views.setInt(
-                    R.id.widget_root,
-                    "setBackgroundResource",
-                    if (night) R.drawable.innout_widget_bg_dark
-                    else R.drawable.innout_widget_bg_light,
-                )
-            } else {
-                // The wide layout has no outer ring: a block the size of the
-                // two icons below carries the off-state colour instead.
-                views.setInt(
-                    R.id.widget_floor,
-                    "setColorFilter",
-                    if (night) FLOOR_DARK else FLOOR_LIGHT,
-                )
-            }
+            // The block under the tiles is sized to the icon footprint. Phone
+            // launchers (OPPO) hand the widget a box that nearly fills the
+            // cells; the tablet launcher insets it much more, so the root
+            // padding follows the screen class.
+            val density = context.resources.displayMetrics.density
+            val phone =
+                context.resources.configuration.smallestScreenWidthDp < 600
+            val insetHdp = if (phone) PHONE_INSET_H_DP else TABLET_INSET_H_DP
+            val insetVdp = if (phone) PHONE_INSET_V_DP else TABLET_INSET_V_DP
+            views.setViewPadding(
+                R.id.widget_root,
+                (insetHdp * density).roundToInt(),
+                (insetVdp * density).roundToInt(),
+                (insetHdp * density).roundToInt(),
+                (insetVdp * density).roundToInt(),
+            )
+            views.setInt(
+                R.id.widget_floor,
+                "setColorFilter",
+                if (night) FLOOR_DARK else FLOOR_LIGHT,
+            )
             bindTile(
                 views,
                 R.id.tailscale_tile_bg,
@@ -117,7 +126,7 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             // The wide one (116dp) only fits a tile at least that wide; a 2x1
             // tablet tile (~100dp) gets the square frame around the nine-dot
             // icon, which is what the 2x1 design shows.
-            val tileDp = (widthDp - 2 * CONTENT_INSET_H_DP - TILE_GAP_DP) / 2
+            val tileDp = (widthDp - 2 * insetHdp - TILE_GAP_DP) / 2
             val wideFrame =
                 !small && (widthDp <= 0 || tileDp >= WIDE_FRAME_MIN_TILE_DP)
             val frameId = if (wideFrame) R.id.tailscale_tunnel_frame_wide

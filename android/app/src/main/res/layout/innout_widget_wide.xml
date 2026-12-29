@@ -2,7 +2,11 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:paddingStart="15dp"
+    android:paddingEnd="15dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="12dp">
 
     <!-- The block the tiles sit on: exactly the two-icon footprint, so the
          widget no longer shows an outer ring wider than the icons below. -->
@@ -10,10 +14,6 @@
         android:id="@+id/widget_floor"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginStart="15dp"
-        android:layout_marginEnd="15dp"
-        android:layout_marginTop="12dp"
-        android:layout_marginBottom="12dp"
         android:scaleType="fitXY"
         android:src="@drawable/innout_widget_tile_shape" />
 
@@ -21,10 +21,6 @@
         android:id="@+id/widget_merged_bg"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginStart="15dp"
-        android:layout_marginEnd="15dp"
-        android:layout_marginTop="12dp"
-        android:layout_marginBottom="12dp"
         android:scaleType="fitXY"
         android:src="@drawable/innout_widget_tile_shape"
         android:visibility="gone" />
@@ -34,11 +30,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="15dp"
-        android:paddingEnd="15dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="12dp">
+        android:orientation="horizontal">
 
     <FrameLayout
         android:id="@+id/tailscale_tile"

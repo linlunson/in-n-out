@@ -71,6 +71,10 @@ class InNOutWidgetProvider : AppWidgetProvider() {
         // The layout keeps a 6dp margin between the tiles; content is centred
         // in them, so this is where the two groups naturally sit.
         private const val NATURAL_GAP_DP = 6f
+        private const val WIDE_ICON_DP = 24f
+        private const val WIDE_LABEL_SP = 16f
+        private const val LABEL_MARGIN_DP = 6f
+        private const val SHORT_LABEL = "Tail"
         private val FLOOR_DARK = 0xFF1F1E1E.toInt()
         private val FLOOR_LIGHT = 0xFFF7F7FA.toInt()
 
@@ -155,12 +159,9 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             val contentH = heightDp * density - 2 * insetVdp * density
             val iconDp = if (phone) PHONE_ICON_DP else TABLET_ICON_DP
             val gapDp = if (phone) PHONE_ICON_GAP_DP else TABLET_ICON_GAP_DP
-            val iconPx = iconDp * density
             val colGapPx = gapDp * density
-            val cells = ((contentW / density + gapDp) / (iconDp + gapDp))
-                .roundToInt()
-                .coerceIn(2, 4)
-            val naturalCenter = (contentW - NATURAL_GAP_DP * density) / 4f
+            val naturalGapPx = NATURAL_GAP_DP * density
+            val naturalCenter = (contentW - naturalGapPx) / 4f
             val radius = 16f * density
             val tunnel = tailscaleViaProxy && tailscale
             val blocks = ArrayList<Block>()
@@ -168,60 +169,83 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             var shiftVpn = 0f
             var ringW = 0f
             var ringH = 0f
-            var ringCx = 0f
             var ringRadius = 0f
             val ringStroke = 2f * density
-            if (tunnel) {
-                // Symmetric halves. The ring around the Tailscale group sits so
-                // its left margin equals its top margin; the two groups slide
-                // symmetrically to meet it (unneeded on the icon-only row,
-                // where the ring itself is widened instead).
-                val groupW = if (small) 0f
-                    else 18f * density + 6f * density + labelWidthPx(context)
-                ringH = (if (small) 40f else 36f) * density
-                val top = (contentH - ringH) / 2f
-                if (small) {
-                    ringW = 2f * (naturalCenter - top)
-                    ringCx = naturalCenter
+            if (!small) {
+                // Wide layouts carry the Tailscale label; drop to "Tail" when
+                // the full name does not fit its block.
+                val margin = LABEL_MARGIN_DP * density
+                val iconPx = WIDE_ICON_DP * density
+                var label = context.getString(R.string.widget_tailscale)
+                var labelW = measureText(context, label)
+                if (tunnel) {
+                    ringH = 36f * density
+                    ringRadius = 12f * density
+                    val top = (contentH - ringH) / 2f
+                    val fullGroup = iconPx + margin + labelW
+                    val centered = 2f * (naturalCenter - top)
+                    if (centered >= fullGroup + 8f * density) {
+                        // Content stays centred in its half; the ring is as wide
+                        // as the equal margins require.
+                        ringW = centered
+                    } else {
+                        // Slide both groups symmetrically to meet a snug ring.
+                        val tiled = (contentW - naturalGapPx) / 2f
+                        val rw = fullGroup + 20f * density
+                        val c = top + rw / 2f
+                        if (c + fullGroup / 2f <= tiled && c - fullGroup / 2f >= 0f) {
+                            ringW = rw
+                            shiftTs = c - naturalCenter
+                            shiftVpn = -shiftTs
+                        } else {
+                            label = SHORT_LABEL
+                            labelW = measureText(context, label)
+                            ringW = centered
+                        }
+                    }
+                    if (vpn) {
+                        blocks.add(Block(0f, 0f, contentW, contentH, tileColor))
+                    } else {
+                        val half = (contentW - naturalGapPx) / 2f
+                        blocks.add(Block(0f, 0f, half, contentH, tileColor))
+                        blocks.add(Block(contentW - half, 0f, contentW, contentH, floor))
+                    }
                 } else {
-                    ringW = groupW + 20f * density
-                    ringCx = top + ringW / 2f
-                    shiftTs = ringCx - naturalCenter
-                    shiftVpn = -shiftTs
+                    // Equal halves whose gap is the launcher's icon column gap;
+                    // each group centres in its own block.
+                    val w = (contentW - colGapPx) / 2f
+                    if (iconPx + margin + labelW > w - 8f * density) {
+                        label = SHORT_LABEL
+                    }
+                    blocks.add(Block(0f, 0f, w, contentH, if (tailscale) tileColor else floor))
+                    blocks.add(Block(contentW - w, 0f, contentW, contentH, if (vpn) tileColor else floor))
+                    shiftTs = w / 2f - naturalCenter
+                    shiftVpn = naturalCenter - w / 2f
                 }
-                ringRadius = (if (small) 10f else 12f) * density
-                if (vpn) {
+                views.setTextViewText(R.id.tailscale_label, label)
+            } else {
+                // Icon-only row.
+                ringH = 40f * density
+                ringRadius = 10f * density
+                val top = (contentH - ringH) / 2f
+                if (tunnel) {
+                    // Widen the ring (centred) until its left margin equals
+                    // its top margin.
+                    ringW = 2f * (naturalCenter - top)
+                }
+                if (tunnel && vpn) {
                     blocks.add(Block(0f, 0f, contentW, contentH, tileColor))
                 } else {
-                    val half = (contentW - NATURAL_GAP_DP * density) / 2f
-                    blocks.add(Block(0f, 0f, half, contentH, tileColor))
-                    blocks.add(Block(contentW - half, 0f, contentW, contentH, floor))
-                }
-            } else {
-                // Column-aligned blocks: Tailscale takes two columns (one on a
-                // 2x1) and the VPN tile the rest, each on its icon column's
-                // footprint so the gap matches the launcher's column gap.
-                val tsCols = if (cells == 2) 1 else 2
-                val vpnCols = cells - tsCols
-                val w1 = tsCols * iconPx + (tsCols - 1) * colGapPx
-                val w2 = vpnCols * iconPx + (vpnCols - 1) * colGapPx
-                // A labelled group that cannot fit its column block keeps the
-                // even halves instead of clipping its text.
-                val tsGroup = if (small) 24f * density
-                    else 18f * density + 6f * density + labelWidthPx(context)
-                val vpnGroup = if (small) 24f * density
-                    else 18f * density + 8f * density + labelWidthPx(context, R.string.widget_vpn)
-                if (tsGroup <= w1 - 4f * density && vpnGroup <= w2 - 4f * density) {
-                    blocks.add(Block(0f, 0f, w1, contentH, if (tailscale) tileColor else floor))
-                    blocks.add(Block(contentW - w2, 0f, contentW, contentH, if (vpn) tileColor else floor))
-                    shiftTs = w1 / 2f - naturalCenter
-                    shiftVpn = naturalCenter - w2 / 2f
-                } else {
-                    val half = (contentW - NATURAL_GAP_DP * density) / 2f
-                    blocks.add(Block(0f, 0f, half, contentH, if (tailscale) tileColor else floor))
-                    blocks.add(Block(contentW - half, 0f, contentW, contentH, if (vpn) tileColor else floor))
+                    val w = (contentW - colGapPx) / 2f
+                    blocks.add(Block(0f, 0f, w, contentH, if (tailscale) tileColor else floor))
+                    blocks.add(Block(contentW - w, 0f, contentW, contentH, if (vpn) tileColor else floor))
+                    if (!tunnel) {
+                        shiftTs = w / 2f - naturalCenter
+                        shiftVpn = naturalCenter - w / 2f
+                    }
                 }
             }
+            val ringCx = naturalCenter + shiftTs
             val bitmap = drawBlocks(
                 contentW.roundToInt(),
                 contentH.roundToInt(),
@@ -287,17 +311,17 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             )
         }
 
-        /// Width of a label at the wide layout's 12sp bold.
-        private fun labelWidthPx(context: Context, resId: Int = R.string.widget_tailscale): Float {
+        /// Width of a label at the wide layout's label text style.
+        private fun measureText(context: Context, text: String): Float {
             val paint = Paint().apply {
                 typeface = Typeface.DEFAULT_BOLD
                 textSize = TypedValue.applyDimension(
                     TypedValue.COMPLEX_UNIT_SP,
-                    12f,
+                    WIDE_LABEL_SP,
                     context.resources.displayMetrics,
                 )
             }
-            return paint.measureText(context.getString(resId))
+            return paint.measureText(text)
         }
 
         private fun drawBlocks(

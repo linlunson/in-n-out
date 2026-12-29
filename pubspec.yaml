@@ -1,7 +1,7 @@
 name: fl_clash
 description: InNOut — a ClashMeta-based proxy client with in-process Tailscale (tsnet) and CN-direct fallback rules; fork of FlClash v0.9.1.
 publish_to: 'none'
-version: 1.1.0+2026122805
+version: 1.1.0+2026122806
 environment:
   sdk: '>=3.10.0 <4.0.0'
 

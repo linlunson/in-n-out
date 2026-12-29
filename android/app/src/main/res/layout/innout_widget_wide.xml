@@ -2,17 +2,29 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/innout_widget_bg_light">
+    android:layout_height="match_parent">
+
+    <!-- The block the tiles sit on: exactly the two-icon footprint, so the
+         widget no longer shows an outer ring wider than the icons below. -->
+    <ImageView
+        android:id="@+id/widget_floor"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginStart="15dp"
+        android:layout_marginEnd="15dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="12dp"
+        android:scaleType="fitXY"
+        android:src="@drawable/innout_widget_tile_shape" />
 
     <ImageView
         android:id="@+id/widget_merged_bg"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginStart="8dp"
-        android:layout_marginEnd="8dp"
-        android:layout_marginTop="6dp"
-        android:layout_marginBottom="6dp"
+        android:layout_marginStart="15dp"
+        android:layout_marginEnd="15dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="12dp"
         android:scaleType="fitXY"
         android:src="@drawable/innout_widget_tile_shape"
         android:visibility="gone" />
@@ -23,10 +35,10 @@
         android:layout_height="match_parent"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp"
-        android:paddingTop="6dp"
-        android:paddingBottom="6dp">
+        android:paddingStart="15dp"
+        android:paddingEnd="15dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="12dp">
 
     <FrameLayout
         android:id="@+id/tailscale_tile"
@@ -40,15 +52,6 @@
             android:layout_height="match_parent"
             android:scaleType="fitXY"
             android:src="@drawable/innout_widget_tile_shape" />
-        <ImageView
-            android:id="@+id/tailscale_tunnel_frame"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_gravity="center"
-            android:scaleType="fitXY"
-            android:src="@drawable/innout_widget_tunnel_frame"
-            android:visibility="gone" />
-
         <ImageView
             android:id="@+id/tailscale_tunnel_frame_wide"
             android:layout_width="116dp"
@@ -64,21 +67,38 @@
             android:layout_height="match_parent"
             android:gravity="center"
             android:orientation="horizontal"
-            android:paddingStart="6dp"
-            android:paddingEnd="6dp">
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp">
 
-<ImageView
-                android:id="@+id/tailscale_icon"
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:contentDescription="@string/widget_tailscale"
-                android:src="@drawable/ic_widget_tailscale" />
+            <!-- The square tunnel frame hugs the nine-dot icon, so it lives
+                 in the icon's own wrapper instead of centring on the tile. -->
+            <FrameLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content">
+
+                <ImageView
+                    android:id="@+id/tailscale_icon"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@string/widget_tailscale"
+                    android:src="@drawable/ic_widget_tailscale" />
+
+                <ImageView
+                    android:id="@+id/tailscale_tunnel_frame"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_gravity="center"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/innout_widget_tunnel_frame"
+                    android:visibility="gone" />
+            </FrameLayout>
 
             <TextView
                 android:id="@+id/tailscale_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
+                android:layout_marginStart="6dp"
                 android:maxLines="1"
                 android:text="@string/widget_tailscale"
                 android:textColor="#FF1F1E1E"
@@ -131,4 +151,3 @@
     </FrameLayout>
 </LinearLayout>
 </FrameLayout>
-

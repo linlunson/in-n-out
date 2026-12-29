@@ -40,6 +40,13 @@ class InNOutWidgetProvider : AppWidgetProvider() {
         private const val PREFS = "innout_widget"
         private val DEFAULT_PRIMARY = 0xFFA855F7.toInt()
         private const val SMALL_MAX_WIDTH_DP = 160
+        // Must match the wide layout's insets (widget_row padding / floor
+        // margins) and the 6dp gap between the two tiles.
+        private const val CONTENT_INSET_H_DP = 15
+        private const val TILE_GAP_DP = 6
+        private const val WIDE_FRAME_MIN_TILE_DP = 120
+        private val FLOOR_DARK = 0xFF1F1E1E.toInt()
+        private val FLOOR_LIGHT = 0xFFF7F7FA.toInt()
 
         private fun widthOf(context: Context, id: Int): Int =
             AppWidgetManager.getInstance(context)
@@ -80,12 +87,22 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             val layout = if (small) R.layout.innout_widget_small
             else R.layout.innout_widget_wide
             val views = RemoteViews(context.packageName, layout)
-            views.setInt(
-                R.id.widget_root,
-                "setBackgroundResource",
-                if (night) R.drawable.innout_widget_bg_dark
-                else R.drawable.innout_widget_bg_light,
-            )
+            if (small) {
+                views.setInt(
+                    R.id.widget_root,
+                    "setBackgroundResource",
+                    if (night) R.drawable.innout_widget_bg_dark
+                    else R.drawable.innout_widget_bg_light,
+                )
+            } else {
+                // The wide layout has no outer ring: a block the size of the
+                // two icons below carries the off-state colour instead.
+                views.setInt(
+                    R.id.widget_floor,
+                    "setColorFilter",
+                    if (night) FLOOR_DARK else FLOOR_LIGHT,
+                )
+            }
             bindTile(
                 views,
                 R.id.tailscale_tile_bg,
@@ -96,12 +113,17 @@ class InNOutWidgetProvider : AppWidgetProvider() {
                 primaryDark,
                 night,
             )
-            // The draft: the nine dots sit inside a rounded-square frame when
-            // Tailscale rides the VPN/mihomo channel; the VPN shield stays bare.
-            val frameId = if (small) R.id.tailscale_tunnel_frame
-            else R.id.tailscale_tunnel_frame_wide
-            val otherFrameId = if (small) R.id.tailscale_tunnel_frame_wide
+            // The tunnel frame marks Tailscale riding the VPN/mihomo channel.
+            // The wide one (116dp) only fits a tile at least that wide; a 2x1
+            // tablet tile (~100dp) gets the square frame around the nine-dot
+            // icon, which is what the 2x1 design shows.
+            val tileDp = (widthDp - 2 * CONTENT_INSET_H_DP - TILE_GAP_DP) / 2
+            val wideFrame =
+                !small && (widthDp <= 0 || tileDp >= WIDE_FRAME_MIN_TILE_DP)
+            val frameId = if (wideFrame) R.id.tailscale_tunnel_frame_wide
             else R.id.tailscale_tunnel_frame
+            val otherFrameId = if (wideFrame) R.id.tailscale_tunnel_frame
+            else R.id.tailscale_tunnel_frame_wide
             views.setViewVisibility(otherFrameId, View.GONE)
             if (tailscaleViaProxy) {
                 views.setViewVisibility(frameId, View.VISIBLE)

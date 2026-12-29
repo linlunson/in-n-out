@@ -61,6 +61,7 @@ class InNOutWidgetProvider : AppWidgetProvider() {
         private const val TABLET_INSET_H_DP = 15f
         // The tablet launcher draws its icon row below the widget box centre,
         // so the top inset carries the measured 8.2dp gap.
+        private const val TABLET_INSET_V_DP = 9.4f
         private const val TABLET_INSET_TOP_DP = 17.6f
         private const val TABLET_INSET_BOTTOM_DP = 1.2f
         // Launcher icon metrics (icon size, gap between columns) in dp: the
@@ -114,6 +115,7 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             val vpn = prefs.getBoolean("vpn", false)
             val tailscale = prefs.getBoolean("tailscale", false)
             val tailscaleViaProxy = prefs.getBoolean("tailscaleViaProxy", false)
+            val widgetLowerOffset = prefs.getBoolean("widgetLowerOffset", false)
             val theme = prefs.getString("theme", "auto") ?: "auto"
             val night = when (theme) {
                 "dark" -> true
@@ -131,8 +133,16 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             val phone =
                 context.resources.configuration.smallestScreenWidthDp < 600
             val insetHdp = if (phone) PHONE_INSET_H_DP else TABLET_INSET_H_DP
-            val insetTop = if (phone) PHONE_INSET_V_DP else TABLET_INSET_TOP_DP
-            val insetBottom = if (phone) PHONE_INSET_V_DP else TABLET_INSET_BOTTOM_DP
+            val insetTop = when {
+                phone -> PHONE_INSET_V_DP
+                widgetLowerOffset -> TABLET_INSET_TOP_DP
+                else -> TABLET_INSET_V_DP
+            }
+            val insetBottom = when {
+                phone -> PHONE_INSET_V_DP
+                widgetLowerOffset -> TABLET_INSET_BOTTOM_DP
+                else -> TABLET_INSET_V_DP
+            }
             val iconDp = if (phone) PHONE_ICON_DP else TABLET_ICON_DP
             val gapDp = if (phone) PHONE_ICON_GAP_DP else TABLET_ICON_GAP_DP
             val contentW = widthDp * density - 2 * insetHdp * density

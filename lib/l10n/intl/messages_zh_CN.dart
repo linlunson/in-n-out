@@ -1427,6 +1427,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "tailscaleViaProxyDesc": MessageLookupByLibrary.simpleMessage(
       "Tailscale 流量经指定 mihomo 代理转发（节点需支持 UDP）。",
     ),
+    "widgetLowerOffset": MessageLookupByLibrary.simpleMessage("Widget 下移对齐图标"),
+    "widgetLowerOffsetDesc": MessageLookupByLibrary.simpleMessage(
+      "开启后桌面小组件整体下移，适配桌面隐藏图标名称时的图标行；关闭则与显示名称时对齐。",
+    ),
     "tapIconToRetry": MessageLookupByLibrary.simpleMessage("点击图标重试"),
     "tapToAuthorize": MessageLookupByLibrary.simpleMessage("点击授权"),
     "target": MessageLookupByLibrary.simpleMessage("目标"),

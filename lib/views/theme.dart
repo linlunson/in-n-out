@@ -42,6 +42,8 @@ class ThemeView extends StatelessWidget {
           _FontFamilyItem(),
           SizedBox(height: 16),
           _TextScaleFactorItem(),
+          SizedBox(height: 16),
+          _WidgetLowerItem(),
         ],
       ),
     );
@@ -1204,6 +1206,37 @@ class _CustomColorPreview extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Whether the home-screen widget sits lower so it lines up with launcher
+/// icons that have their names hidden.
+class _WidgetLowerItem extends ConsumerWidget {
+  const _WidgetLowerItem();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final appLocalizations = context.appLocalizations;
+    final value = ref.watch(
+      themeSettingProvider.select((state) => state.widgetLowerOffset),
+    );
+    return ListItem.toggle(
+      leading: const GlyphIcon(AppGlyphs.dashboard),
+      horizontalTitleGap: 12,
+      title: Text(
+        appLocalizations.widgetLowerOffset,
+        style: AppTextStyle.subheadline
+            .of(context, emphasized: true)
+            .copyWith(color: context.colorScheme.onSurfaceVariant),
+      ),
+      subtitle: Text(appLocalizations.widgetLowerOffsetDesc),
+      value: value,
+      onChanged: (value) {
+        ref
+            .read(themeSettingProvider.notifier)
+            .update((state) => state.copyWith(widgetLowerOffset: value));
+      },
     );
   }
 }

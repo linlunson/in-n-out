@@ -59,6 +59,10 @@ class _VpnContainerState extends ConsumerState<VpnManager> {
       themeSettingProvider.select((s) => (s.themeMode, s.primaryColor)),
       (_, _) => _syncWidget(),
     );
+    ref.listenManual(
+      themeSettingProvider.select((s) => s.widgetLowerOffset),
+      (_, _) => _syncWidget(),
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) => _syncWidget());
   }
 
@@ -81,6 +85,7 @@ class _VpnContainerState extends ConsumerState<VpnManager> {
       primary: Color(palette.get(80)).toARGB32(),
       primaryDark: Color(palette.get(40)).toARGB32(),
       tailscaleViaProxy: ref.read(tailscaleSettingProvider).viaProxy,
+      widgetLowerOffset: theme.widgetLowerOffset,
     );
   }
 

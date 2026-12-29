@@ -35,6 +35,10 @@ class WidgetPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                         "tailscaleViaProxy",
                         call.argument<Boolean>("tailscaleViaProxy") ?: false,
                     )
+                    .putBoolean(
+                        "widgetLowerOffset",
+                        call.argument<Boolean>("widgetLowerOffset") ?: false,
+                    )
                     .apply()
                 InNOutWidgetProvider.updateAll(context)
                 result.success(null)

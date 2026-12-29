@@ -978,5 +978,7 @@
   "allReferencedProxies": "全部被引用的代理",
   "allReferencedProxyProviders": "全部被引用的代理集",
   "tailscaleAutoRoutes": "tailnet 自动网段",
-  "tailscaleNotOnline": "节点尚未上线"
+  "tailscaleNotOnline": "节点尚未上线",
+  "widgetLowerOffset": "Widget 下移对齐图标",
+  "widgetLowerOffsetDesc": "开启后桌面小组件整体下移，适配桌面隐藏图标名称时的图标行；关闭则与显示名称时对齐。"
 }

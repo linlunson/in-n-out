@@ -978,5 +978,7 @@
   "allReferencedProxies": "All referenced proxies",
   "allReferencedProxyProviders": "All referenced proxy providers",
   "tailscaleAutoRoutes": "Routes from your tailnet",
-  "tailscaleNotOnline": "Node not online yet"
+  "tailscaleNotOnline": "Node not online yet",
+  "widgetLowerOffset": "Lower widget row",
+  "widgetLowerOffsetDesc": "Moves the home-screen widget down so it lines up with launcher icons when icon names are hidden."
 }

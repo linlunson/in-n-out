@@ -3000,6 +3000,26 @@ class AppLocalizations {
     );
   }
 
+  /// `Lower widget row`
+  String get widgetLowerOffset {
+    return Intl.message(
+      'Lower widget row',
+      name: 'widgetLowerOffset',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Moves the home-screen widget down so it lines up with launcher icons when icon names are hidden.`
+  String get widgetLowerOffsetDesc {
+    return Intl.message(
+      'Moves the home-screen widget down so it lines up with launcher icons when icon names are hidden.',
+      name: 'widgetLowerOffsetDesc',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `TCP 443 relay survives UDP throttling better.`
   String get tailscaleTransportDesc {
     return Intl.message(

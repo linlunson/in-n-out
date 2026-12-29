@@ -14,6 +14,7 @@ class WidgetBridge {
     required int primary,
     required int primaryDark,
     required bool tailscaleViaProxy,
+    required bool widgetLowerOffset,
   }) async {
     try {
       await _channel.invokeMethod<void>('update', {
@@ -24,6 +25,7 @@ class WidgetBridge {
         'primary': primary,
         'primaryDark': primaryDark,
         'tailscaleViaProxy': tailscaleViaProxy,
+        'widgetLowerOffset': widgetLowerOffset,
       });
     } catch (_) {
       // The widget only exists on Android; a missing channel is not an error.

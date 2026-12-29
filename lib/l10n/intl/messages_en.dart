@@ -1845,6 +1845,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "tailscaleViaProxyDesc": MessageLookupByLibrary.simpleMessage(
       "Sends Tailscale packets through the selected mihomo proxy (UDP-capable nodes only).",
     ),
+    "widgetLowerOffset": MessageLookupByLibrary.simpleMessage(
+      "Lower widget row",
+    ),
+    "widgetLowerOffsetDesc": MessageLookupByLibrary.simpleMessage(
+      "Moves the home-screen widget down so it lines up with launcher icons when icon names are hidden.",
+    ),
     "tapIconToRetry": MessageLookupByLibrary.simpleMessage(
       "Tap the icon to retry",
     ),

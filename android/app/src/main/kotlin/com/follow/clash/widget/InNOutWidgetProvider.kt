@@ -59,7 +59,10 @@ class InNOutWidgetProvider : AppWidgetProvider() {
         private const val PHONE_INSET_H_DP = 3.4f
         private const val PHONE_INSET_V_DP = 8.6f
         private const val TABLET_INSET_H_DP = 15f
-        private const val TABLET_INSET_V_DP = 9.4f
+        // The tablet launcher draws its icon row below the widget box centre,
+        // so the top inset carries the measured 8.2dp gap.
+        private const val TABLET_INSET_TOP_DP = 17.6f
+        private const val TABLET_INSET_BOTTOM_DP = 1.2f
         // Launcher icon metrics (icon size, gap between columns) in dp: the
         // blocks line up with the icon columns through these.
         private const val PHONE_ICON_DP = 59.2f
@@ -128,11 +131,12 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             val phone =
                 context.resources.configuration.smallestScreenWidthDp < 600
             val insetHdp = if (phone) PHONE_INSET_H_DP else TABLET_INSET_H_DP
-            val insetVdp = if (phone) PHONE_INSET_V_DP else TABLET_INSET_V_DP
+            val insetTop = if (phone) PHONE_INSET_V_DP else TABLET_INSET_TOP_DP
+            val insetBottom = if (phone) PHONE_INSET_V_DP else TABLET_INSET_BOTTOM_DP
             val iconDp = if (phone) PHONE_ICON_DP else TABLET_ICON_DP
             val gapDp = if (phone) PHONE_ICON_GAP_DP else TABLET_ICON_GAP_DP
             val contentW = widthDp * density - 2 * insetHdp * density
-            val contentH = heightDp * density - 2 * insetVdp * density
+            val contentH = heightDp * density - (insetTop + insetBottom) * density
             // Two icon columns take the icon-only row on every device class.
             val cells = if (widthDp > 0) {
                 ((contentW / density + gapDp) / (iconDp + gapDp))
@@ -148,9 +152,9 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             views.setViewPadding(
                 R.id.widget_root,
                 (insetHdp * density).roundToInt(),
-                (insetVdp * density).roundToInt(),
+                (insetTop * density).roundToInt(),
                 (insetHdp * density).roundToInt(),
-                (insetVdp * density).roundToInt(),
+                (insetBottom * density).roundToInt(),
             )
             paintInk(views, R.id.tailscale_icon, if (small) 0 else R.id.tailscale_label, primaryDark, night)
             paintInk(views, R.id.vpn_icon, if (small) 0 else R.id.vpn_label, primaryDark, night)

@@ -69,6 +69,8 @@ class InNOutWidgetProvider : AppWidgetProvider() {
         // The layout keeps a 6dp margin between the tiles; content is centred
         // in them, so this is where the two groups naturally sit.
         private const val NATURAL_GAP_DP = 6f
+        // Frame-to-block margin of the tunnel ring (= the phone 2x1 value).
+        private const val RING_INSET_DP = 9.4f
         private const val SHORT_LABEL = "Tail"
         private val FLOOR_DARK = 0xFF1F1E1E.toInt()
         private val FLOOR_LIGHT = 0xFFF7F7FA.toInt()
@@ -165,7 +167,7 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             val colGapPx = gapDp * density
             val naturalGapPx = NATURAL_GAP_DP * density
             val naturalCenter = (contentW - naturalGapPx) / 4f
-            val radius = 16f * density
+            val radius = context.resources.getDimension(R.dimen.widget_radius)
             // A tunnel ring only makes sense while the VPN itself is up.
             val tunnel = tailscaleViaProxy && tailscale && vpn
             val blocks = ArrayList<Block>()
@@ -185,29 +187,16 @@ class InNOutWidgetProvider : AppWidgetProvider() {
                     else context.getString(R.string.widget_tailscale)
                 var labelW = measureText(context, label)
                 if (tunnel) {
-                    ringH = 36f * density
-                    val top = (contentH - ringH) / 2f
-                    val fullGroup = iconPx + margin + labelW
-                    val centered = 2f * (naturalCenter - top)
-                    if (centered >= fullGroup + 8f * density) {
-                        // Content stays centred in its half; the ring is as wide
-                        // as the equal margins require.
-                        ringW = centered
-                    } else {
-                        // Slide both groups symmetrically to meet a snug ring.
-                        val tiled = (contentW - naturalGapPx) / 2f
-                        val rw = fullGroup + 20f * density
-                        val c = top + rw / 2f
-                        if (c + fullGroup / 2f <= tiled && c - fullGroup / 2f >= 0f) {
-                            ringW = rw
-                            shiftTs = c - naturalCenter
-                            shiftVpn = -shiftTs
-                        } else {
-                            label = SHORT_LABEL
-                            labelW = measureText(context, label)
-                            ringW = centered
-                        }
+                    // The frame keeps the phone 2x1's margin to the block on
+                    // every size: sides and top/bottom alike.
+                    val inset = RING_INSET_DP * density
+                    ringH = contentH - 2f * inset
+                    val centered = 2f * (naturalCenter - inset)
+                    if (centered < iconPx + margin + labelW + 8f * density) {
+                        label = SHORT_LABEL
+                        labelW = measureText(context, label)
                     }
+                    ringW = centered
                     if (vpn) {
                         blocks.add(Block(0f, 0f, contentW, contentH, tileColor))
                     } else {
@@ -230,12 +219,10 @@ class InNOutWidgetProvider : AppWidgetProvider() {
                 views.setTextViewText(R.id.tailscale_label, label)
             } else {
                 // Icon-only row.
-                ringH = 40f * density
-                val top = (contentH - ringH) / 2f
+                val inset = RING_INSET_DP * density
+                ringH = contentH - 2f * inset
                 if (tunnel) {
-                    // Widen the ring (centred) until its left margin equals
-                    // its top margin.
-                    ringW = 2f * (naturalCenter - top)
+                    ringW = 2f * (naturalCenter - inset)
                 }
                 if (tunnel && vpn) {
                     blocks.add(Block(0f, 0f, contentW, contentH, tileColor))

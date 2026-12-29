@@ -6,4 +6,5 @@
     <dimen name="widget_label_size">16sp</dimen>
     <dimen name="widget_label_margin">6dp</dimen>
     <dimen name="widget_vpn_label_margin">8dp</dimen>
+    <dimen name="widget_radius">16dp</dimen>
 </resources>

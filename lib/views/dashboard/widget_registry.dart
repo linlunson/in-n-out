@@ -40,7 +40,7 @@ extension DashboardWidgetView on DashboardWidget {
   String label(BuildContext context) {
     final appLocalizations = context.appLocalizations;
     return switch (this) {
-      DashboardWidget.currentOutbound => appLocalizations.status,
+      DashboardWidget.currentOutbound => appLocalizations.tunnelStatus,
       DashboardWidget.networkSpeed => appLocalizations.networkSpeed,
       DashboardWidget.outboundMode => appLocalizations.outboundMode,
       DashboardWidget.vpnButton => 'VPN',

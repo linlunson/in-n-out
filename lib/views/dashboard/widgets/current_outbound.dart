@@ -71,13 +71,13 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard>
     final snapshot = ref.watch(tailscaleNodeSnapshotProvider).value;
     return DashboardCard(
       padding: dashboardCardPadding(density),
-      semanticLabel: appLocalizations.status,
+      semanticLabel: appLocalizations.tunnelStatus,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           DashboardCardHeader(
             glyph: AppGlyphs.status,
-            title: appLocalizations.status,
+            title: appLocalizations.tunnelStatus,
           ),
           const SizedBox(height: 12),
           Row(
@@ -112,7 +112,7 @@ class _CurrentOutboundCardState extends ConsumerState<CurrentOutboundCard>
                     ),
                     const SizedBox(height: 10),
                     _SwitchTile(
-                      title: 'VPN',
+                      title: '混淆',
                       tailscale: false,
                     ),
                   ],

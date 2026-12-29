@@ -2125,6 +2125,16 @@ class AppLocalizations {
     return Intl.message('Status', name: 'status', desc: '', args: []);
   }
 
+  /// `Tunnel status`
+  String get tunnelStatus {
+    return Intl.message(
+      'Tunnel status',
+      name: 'tunnelStatus',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `With DNS off, the system DNS is used.`
   String get statusDesc {
     return Intl.message(

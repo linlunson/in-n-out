@@ -11,9 +11,9 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.RectF
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.Bundle
 import android.util.TypedValue
@@ -21,6 +21,7 @@ import android.view.View
 import android.widget.RemoteViews
 import com.follow.clash.MainActivity
 import com.follow.clash.R
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 class InNOutWidgetProvider : AppWidgetProvider() {
@@ -54,14 +55,22 @@ class InNOutWidgetProvider : AppWidgetProvider() {
         private const val PREFS = "innout_widget"
         private val DEFAULT_PRIMARY = 0xFFA855F7.toInt()
         private const val SMALL_MAX_WIDTH_DP = 160
-        // Root padding that lines the block up with the icons below it: phone
-        // launchers hand the widget a box that nearly fills the cell, the
-        // tablet launcher insets it much more.
+        // Root padding that lines the block with the launcher's icon span:
+        // phone launchers hand the widget a box that nearly fills the cell,
+        // the tablet launcher insets it much more.
         private const val PHONE_INSET_H_DP = 3.4f
         private const val PHONE_INSET_V_DP = 8.6f
         private const val TABLET_INSET_H_DP = 15f
         private const val TABLET_INSET_V_DP = 12f
-        private const val TILE_GAP_DP = 6f
+        // Launcher icon metrics (icon size, gap between columns) in dp: the
+        // blocks line up with the icon columns through these.
+        private const val PHONE_ICON_DP = 59.2f
+        private const val PHONE_ICON_GAP_DP = 23.8f
+        private const val TABLET_ICON_DP = 71.2f
+        private const val TABLET_ICON_GAP_DP = 64f
+        // The layout keeps a 6dp margin between the tiles; content is centred
+        // in them, so this is where the two groups naturally sit.
+        private const val NATURAL_GAP_DP = 6f
         private val FLOOR_DARK = 0xFF1F1E1E.toInt()
         private val FLOOR_LIGHT = 0xFFF7F7FA.toInt()
 
@@ -70,6 +79,14 @@ class InNOutWidgetProvider : AppWidgetProvider() {
 
         private fun Bundle.heightDp(): Int =
             getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
+
+        private class Block(
+            val left: Float,
+            val top: Float,
+            val right: Float,
+            val bottom: Float,
+            val color: Int,
+        )
 
         fun updateAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
@@ -105,6 +122,7 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             val primary = prefs.getInt("primary", DEFAULT_PRIMARY)
             val primaryDark = prefs.getInt("primaryDark", DEFAULT_PRIMARY)
             val tileColor = if (night) primaryDark else primary
+            val floor = if (night) FLOOR_DARK else FLOOR_LIGHT
             val small = widthDp > 0 && widthDp < SMALL_MAX_WIDTH_DP
             val layout = if (small) R.layout.innout_widget_small
             else R.layout.innout_widget_wide
@@ -121,78 +139,111 @@ class InNOutWidgetProvider : AppWidgetProvider() {
                 (insetHdp * density).roundToInt(),
                 (insetVdp * density).roundToInt(),
             )
-            // Geometry of the content block in px, for the cut-out below.
+            paintInk(views, R.id.tailscale_icon, if (small) 0 else R.id.tailscale_label, primaryDark, night)
+            paintInk(views, R.id.vpn_icon, if (small) 0 else R.id.vpn_label, primaryDark, night)
             val geometry = widthDp > 0 && heightDp > 0
+            if (!geometry) {
+                // No size from the host: plain colour blocks, centred content.
+                views.setViewVisibility(R.id.widget_merged_bg, View.GONE)
+                views.setViewVisibility(R.id.tailscale_tile_bg, View.VISIBLE)
+                views.setViewVisibility(R.id.vpn_tile_bg, View.VISIBLE)
+                views.setInt(R.id.tailscale_tile_bg, "setColorFilter", if (tailscale) tileColor else floor)
+                views.setInt(R.id.vpn_tile_bg, "setColorFilter", if (vpn) tileColor else floor)
+                return views
+            }
             val contentW = widthDp * density - 2 * insetHdp * density
             val contentH = heightDp * density - 2 * insetVdp * density
-            val tileW = (contentW - TILE_GAP_DP * density) / 2f
-            val tileH = contentH
-            val radiusPx = 16f * density
-            // Tailscale riding the tunnel: the old frame's ring is cut through
-            // the accent block, so the wallpaper shows through the outline
-            // itself while the inside stays accent. 2x1 (icon only) gets a
-            // square around the nine dots; the wide rows wrap the icon and its
-            // label.
-            val cut = tailscaleViaProxy && tailscale && geometry
-            val merged = tailscaleViaProxy && tailscale && vpn
+            val iconDp = if (phone) PHONE_ICON_DP else TABLET_ICON_DP
+            val gapDp = if (phone) PHONE_ICON_GAP_DP else TABLET_ICON_GAP_DP
+            val iconPx = iconDp * density
+            val colGapPx = gapDp * density
+            val cells = ((contentW / density + gapDp) / (iconDp + gapDp))
+                .roundToInt()
+                .coerceIn(2, 4)
+            val naturalCenter = (contentW - NATURAL_GAP_DP * density) / 4f
+            val radius = 16f * density
+            val tunnel = tailscaleViaProxy && tailscale
+            val blocks = ArrayList<Block>()
+            var shiftTs = 0f
+            var shiftVpn = 0f
+            var ringW = 0f
+            var ringH = 0f
+            var ringCx = 0f
+            var ringRadius = 0f
             val ringStroke = 2f * density
-            val groupW = 18f * density + 6f * density + labelWidthPx(context, density)
-            val ringW = if (small) 40f * density else groupW + 20f * density
-            val ringH = (if (small) 40f else 36f) * density
-            val ringRadius = (if (small) 10f else 12f) * density
-            val ringCx = tileW / 2f
-            val ringCy = tileH / 2f
-
-            if (merged) {
-                val bmp = if (geometry) {
-                    blockBitmap(
-                        contentW.roundToInt(), contentH.roundToInt(), tileColor,
-                        radiusPx, ringCx, ringCy, ringW, ringH, ringRadius,
-                            ringStroke,
-                    )
+            if (tunnel) {
+                // Symmetric halves. The ring around the Tailscale group sits so
+                // its left margin equals its top margin; the two groups slide
+                // symmetrically to meet it (unneeded on the icon-only row,
+                // where the ring itself is widened instead).
+                val groupW = if (small) 0f
+                    else 18f * density + 6f * density + labelWidthPx(context)
+                ringH = (if (small) 40f else 36f) * density
+                val top = (contentH - ringH) / 2f
+                if (small) {
+                    ringW = 2f * (naturalCenter - top)
+                    ringCx = naturalCenter
                 } else {
-                    null
+                    ringW = groupW + 20f * density
+                    ringCx = top + ringW / 2f
+                    shiftTs = ringCx - naturalCenter
+                    shiftVpn = -shiftTs
                 }
-                if (bmp != null) {
-                    views.setImageViewBitmap(R.id.widget_merged_bg, bmp)
+                ringRadius = (if (small) 10f else 12f) * density
+                if (vpn) {
+                    blocks.add(Block(0f, 0f, contentW, contentH, tileColor))
                 } else {
-                    views.setInt(R.id.widget_merged_bg, "setColorFilter", tileColor)
+                    val half = (contentW - NATURAL_GAP_DP * density) / 2f
+                    blocks.add(Block(0f, 0f, half, contentH, tileColor))
+                    blocks.add(Block(contentW - half, 0f, contentW, contentH, floor))
                 }
+            } else {
+                // Column-aligned blocks: Tailscale takes two columns (one on a
+                // 2x1) and the VPN tile the rest, each on its icon column's
+                // footprint so the gap matches the launcher's column gap.
+                val tsCols = if (cells == 2) 1 else 2
+                val vpnCols = cells - tsCols
+                val w1 = tsCols * iconPx + (tsCols - 1) * colGapPx
+                val w2 = vpnCols * iconPx + (vpnCols - 1) * colGapPx
+                // A labelled group that cannot fit its column block keeps the
+                // even halves instead of clipping its text.
+                val tsGroup = if (small) 24f * density
+                    else 18f * density + 6f * density + labelWidthPx(context)
+                val vpnGroup = if (small) 24f * density
+                    else 18f * density + 8f * density + labelWidthPx(context, R.string.widget_vpn)
+                if (tsGroup <= w1 - 4f * density && vpnGroup <= w2 - 4f * density) {
+                    blocks.add(Block(0f, 0f, w1, contentH, if (tailscale) tileColor else floor))
+                    blocks.add(Block(contentW - w2, 0f, contentW, contentH, if (vpn) tileColor else floor))
+                    shiftTs = w1 / 2f - naturalCenter
+                    shiftVpn = naturalCenter - w2 / 2f
+                } else {
+                    val half = (contentW - NATURAL_GAP_DP * density) / 2f
+                    blocks.add(Block(0f, 0f, half, contentH, if (tailscale) tileColor else floor))
+                    blocks.add(Block(contentW - half, 0f, contentW, contentH, if (vpn) tileColor else floor))
+                }
+            }
+            val bitmap = drawBlocks(
+                contentW.roundToInt(),
+                contentH.roundToInt(),
+                radius,
+                blocks,
+                ringCx,
+                contentH / 2f,
+                ringW,
+                ringH,
+                ringRadius,
+                ringStroke,
+            )
+            views.setViewVisibility(R.id.tailscale_tile_bg, View.GONE)
+            views.setViewVisibility(R.id.vpn_tile_bg, View.GONE)
+            if (bitmap != null) {
                 views.setViewVisibility(R.id.widget_merged_bg, View.VISIBLE)
+                views.setImageViewBitmap(R.id.widget_merged_bg, bitmap)
             } else {
                 views.setViewVisibility(R.id.widget_merged_bg, View.GONE)
             }
-            val tileBmp = if (cut && !merged) {
-                blockBitmap(
-                    tileW.roundToInt(), tileH.roundToInt(), tileColor,
-                    radiusPx, ringCx, ringCy, ringW, ringH, ringRadius, ringStroke,
-                )
-            } else {
-                null
-            }
-            bindTile(
-                views,
-                R.id.tailscale_tile_bg,
-                R.id.tailscale_icon,
-                if (small) 0 else R.id.tailscale_label,
-                tailscale,
-                tileColor,
-                primaryDark,
-                night,
-                bitmap = tileBmp,
-                hideBg = merged,
-            )
-            bindTile(
-                views,
-                R.id.vpn_tile_bg,
-                R.id.vpn_icon,
-                if (small) 0 else R.id.vpn_label,
-                vpn,
-                tileColor,
-                primaryDark,
-                night,
-                hideBg = merged,
-            )
+            shiftContent(views, R.id.tailscale_tile, shiftTs)
+            shiftContent(views, R.id.vpn_tile, shiftVpn)
             val intent = Intent(context, MainActivity::class.java)
             val pending = PendingIntent.getActivity(
                 context,
@@ -204,9 +255,40 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             return views
         }
 
-        /// Width of the Tailscale label at the wide layout's 12sp bold, used
-        /// to size the tunnel ring around the icon and its text.
-        private fun labelWidthPx(context: Context, density: Float): Float {
+        private fun paintInk(
+            views: RemoteViews,
+            iconId: Int,
+            labelId: Int,
+            primaryDark: Int,
+            night: Boolean,
+        ) {
+            // Light mode inks with the deep accent; dark mode stays white.
+            val ink = if (night) 0xFFFFFFFF.toInt() else primaryDark
+            views.setInt(iconId, "setColorFilter", ink)
+            if (labelId != 0) {
+                views.setTextColor(labelId, ink)
+            }
+        }
+
+        /// Slides the content of a tile by [shiftPx] through padding: a centred
+        /// child moves by half the padding difference.
+        private fun shiftContent(views: RemoteViews, tileId: Int, shiftPx: Float) {
+            if (abs(shiftPx) < 0.5f) {
+                views.setViewPadding(tileId, 0, 0, 0, 0)
+                return
+            }
+            val pad = (abs(shiftPx) * 2f).roundToInt()
+            views.setViewPadding(
+                tileId,
+                if (shiftPx > 0) pad else 0,
+                0,
+                if (shiftPx < 0) pad else 0,
+                0,
+            )
+        }
+
+        /// Width of a label at the wide layout's 12sp bold.
+        private fun labelWidthPx(context: Context, resId: Int = R.string.widget_tailscale): Float {
             val paint = Paint().apply {
                 typeface = Typeface.DEFAULT_BOLD
                 textSize = TypedValue.applyDimension(
@@ -215,14 +297,14 @@ class InNOutWidgetProvider : AppWidgetProvider() {
                     context.resources.displayMetrics,
                 )
             }
-            return paint.measureText(context.getString(R.string.widget_tailscale))
+            return paint.measureText(context.getString(resId))
         }
 
-        private fun blockBitmap(
+        private fun drawBlocks(
             width: Int,
             height: Int,
-            color: Int,
             radius: Float,
+            blocks: List<Block>,
             ringCx: Float,
             ringCy: Float,
             ringW: Float,
@@ -236,10 +318,13 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bitmap)
             val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-            paint.color = color
-            canvas.drawRoundRect(
-                0f, 0f, width.toFloat(), height.toFloat(), radius, radius, paint,
-            )
+            for (block in blocks) {
+                paint.color = block.color
+                canvas.drawRoundRect(
+                    block.left, block.top, block.right, block.bottom,
+                    radius, radius, paint,
+                )
+            }
             if (ringW > 0f && ringH > 0f) {
                 // Even-odd: the band between the outer and inner rounded rects
                 // is cleared, leaving a hollow outline that shows the wallpaper.
@@ -265,46 +350,6 @@ class InNOutWidgetProvider : AppWidgetProvider() {
                 canvas.drawPath(path, paint)
             }
             return bitmap
-        }
-
-        private fun bindTile(
-            views: RemoteViews,
-            bgId: Int,
-            iconId: Int,
-            labelId: Int,
-            on: Boolean,
-            primary: Int,
-            primaryDark: Int,
-            night: Boolean,
-            bitmap: Bitmap? = null,
-            hideBg: Boolean = false,
-        ) {
-            // The icon follows the label: white on the filled tile, black on
-            // the transparent one.
-            // Light mode inks with the deep accent; dark mode stays white.
-            val ink = if (night) 0xFFFFFFFF.toInt() else primaryDark
-            views.setInt(iconId, "setColorFilter", ink)
-            if (labelId != 0) {
-                views.setTextColor(labelId, ink)
-            }
-            // The tile always carries a block: accent when on, the quiet floor
-            // tone when off. Nothing sits between the two tiles, so a gap shows
-            // the wallpaper as-is.
-            when {
-                hideBg -> views.setViewVisibility(bgId, View.GONE)
-                bitmap != null -> {
-                    views.setImageViewBitmap(bgId, bitmap)
-                    views.setViewVisibility(bgId, View.VISIBLE)
-                }
-                else -> {
-                    views.setViewVisibility(bgId, View.VISIBLE)
-                    views.setInt(
-                        bgId,
-                        "setColorFilter",
-                        if (on) primary else if (night) FLOOR_DARK else FLOOR_LIGHT,
-                    )
-                }
-            }
         }
     }
 }

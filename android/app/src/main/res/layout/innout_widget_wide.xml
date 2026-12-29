@@ -42,9 +42,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:gravity="center"
-            android:orientation="horizontal"
-            android:paddingStart="2dp"
-            android:paddingEnd="2dp">
+            android:orientation="horizontal">
             <ImageView
                     android:id="@+id/tailscale_icon"
                     android:layout_width="18dp"
@@ -86,9 +84,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:gravity="center"
-            android:orientation="horizontal"
-            android:paddingStart="6dp"
-            android:paddingEnd="6dp">
+            android:orientation="horizontal">
 
             <ImageView
                 android:id="@+id/vpn_icon"

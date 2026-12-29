@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same scale as the phone, measured against the wider tablet icon cell
+         (71.2 / 59.2 = 1.2027). -->
+    <dimen name="widget_icon">28.86dp</dimen>
+    <dimen name="widget_label_size">19.24sp</dimen>
+    <dimen name="widget_label_margin">7.22dp</dimen>
+    <dimen name="widget_vpn_label_margin">9.62dp</dimen>
+</resources>

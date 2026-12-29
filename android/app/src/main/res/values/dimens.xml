@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Widget content metrics. The tablet launcher's icon column is wider
+         than the phone's (71.2dp vs 59.2dp), so the content scales with it. -->
+    <dimen name="widget_icon">24dp</dimen>
+    <dimen name="widget_label_size">16sp</dimen>
+    <dimen name="widget_label_margin">6dp</dimen>
+    <dimen name="widget_vpn_label_margin">8dp</dimen>
+</resources>

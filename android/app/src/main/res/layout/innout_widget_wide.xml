@@ -45,8 +45,8 @@
             android:orientation="horizontal">
             <ImageView
                     android:id="@+id/tailscale_icon"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
+                    android:layout_width="@dimen/widget_icon"
+                    android:layout_height="@dimen/widget_icon"
                     android:layout_gravity="center"
                     android:contentDescription="@string/widget_tailscale"
                     android:src="@drawable/ic_widget_tailscale" />
@@ -56,11 +56,11 @@
                 android:id="@+id/tailscale_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
+                android:layout_marginStart="@dimen/widget_label_margin"
                 android:maxLines="1"
                 android:text="@string/widget_tailscale"
                 android:textColor="#FF1F1E1E"
-                android:textSize="16sp"
+                android:textSize="@dimen/widget_label_size"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -88,8 +88,8 @@
 
             <ImageView
                 android:id="@+id/vpn_icon"
-                android:layout_width="24dp"
-                android:layout_height="24dp"
+                android:layout_width="@dimen/widget_icon"
+                android:layout_height="@dimen/widget_icon"
                 android:contentDescription="@string/widget_vpn"
                 android:src="@drawable/ic_widget_vpn" />
 
@@ -97,11 +97,11 @@
                 android:id="@+id/vpn_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
+                android:layout_marginStart="@dimen/widget_vpn_label_margin"
                 android:maxLines="1"
                 android:text="@string/widget_vpn"
                 android:textColor="#FF1F1E1E"
-                android:textSize="16sp"
+                android:textSize="@dimen/widget_label_size"
                 android:textStyle="bold" />
         </LinearLayout>
     </FrameLayout>

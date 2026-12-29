@@ -16,7 +16,6 @@ import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.Bundle
-import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import com.follow.clash.MainActivity
@@ -54,7 +53,6 @@ class InNOutWidgetProvider : AppWidgetProvider() {
     companion object {
         private const val PREFS = "innout_widget"
         private val DEFAULT_PRIMARY = 0xFFA855F7.toInt()
-        private const val SMALL_MAX_WIDTH_DP = 160
         // Root padding that lines the block with the launcher's icon span:
         // phone launchers hand the widget a box that nearly fills the cell,
         // the tablet launcher insets it much more.
@@ -71,9 +69,6 @@ class InNOutWidgetProvider : AppWidgetProvider() {
         // The layout keeps a 6dp margin between the tiles; content is centred
         // in them, so this is where the two groups naturally sit.
         private const val NATURAL_GAP_DP = 6f
-        private const val WIDE_ICON_DP = 24f
-        private const val WIDE_LABEL_SP = 16f
-        private const val LABEL_MARGIN_DP = 6f
         private const val SHORT_LABEL = "Tail"
         private val FLOOR_DARK = 0xFF1F1E1E.toInt()
         private val FLOOR_LIGHT = 0xFFF7F7FA.toInt()
@@ -127,15 +122,27 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             val primaryDark = prefs.getInt("primaryDark", DEFAULT_PRIMARY)
             val tileColor = if (night) primaryDark else primary
             val floor = if (night) FLOOR_DARK else FLOOR_LIGHT
-            val small = widthDp > 0 && widthDp < SMALL_MAX_WIDTH_DP
-            val layout = if (small) R.layout.innout_widget_small
-            else R.layout.innout_widget_wide
-            val views = RemoteViews(context.packageName, layout)
             val density = context.resources.displayMetrics.density
             val phone =
                 context.resources.configuration.smallestScreenWidthDp < 600
             val insetHdp = if (phone) PHONE_INSET_H_DP else TABLET_INSET_H_DP
             val insetVdp = if (phone) PHONE_INSET_V_DP else TABLET_INSET_V_DP
+            val iconDp = if (phone) PHONE_ICON_DP else TABLET_ICON_DP
+            val gapDp = if (phone) PHONE_ICON_GAP_DP else TABLET_ICON_GAP_DP
+            val contentW = widthDp * density - 2 * insetHdp * density
+            val contentH = heightDp * density - 2 * insetVdp * density
+            // Two icon columns take the icon-only row on every device class.
+            val cells = if (widthDp > 0) {
+                ((contentW / density + gapDp) / (iconDp + gapDp))
+                    .roundToInt()
+                    .coerceIn(2, 4)
+            } else {
+                0
+            }
+            val small = cells == 2
+            val layout = if (small) R.layout.innout_widget_small
+            else R.layout.innout_widget_wide
+            val views = RemoteViews(context.packageName, layout)
             views.setViewPadding(
                 R.id.widget_root,
                 (insetHdp * density).roundToInt(),
@@ -155,10 +162,6 @@ class InNOutWidgetProvider : AppWidgetProvider() {
                 views.setInt(R.id.vpn_tile_bg, "setColorFilter", if (vpn) tileColor else floor)
                 return views
             }
-            val contentW = widthDp * density - 2 * insetHdp * density
-            val contentH = heightDp * density - 2 * insetVdp * density
-            val iconDp = if (phone) PHONE_ICON_DP else TABLET_ICON_DP
-            val gapDp = if (phone) PHONE_ICON_GAP_DP else TABLET_ICON_GAP_DP
             val colGapPx = gapDp * density
             val naturalGapPx = NATURAL_GAP_DP * density
             val naturalCenter = (contentW - naturalGapPx) / 4f
@@ -174,8 +177,8 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             if (!small) {
                 // Wide layouts carry the Tailscale label; drop to "Tail" when
                 // the full name does not fit its block.
-                val margin = LABEL_MARGIN_DP * density
-                val iconPx = WIDE_ICON_DP * density
+                val margin = context.resources.getDimension(R.dimen.widget_label_margin)
+                val iconPx = context.resources.getDimension(R.dimen.widget_icon)
                 var label = context.getString(R.string.widget_tailscale)
                 var labelW = measureText(context, label)
                 if (tunnel) {
@@ -315,11 +318,7 @@ class InNOutWidgetProvider : AppWidgetProvider() {
         private fun measureText(context: Context, text: String): Float {
             val paint = Paint().apply {
                 typeface = Typeface.DEFAULT_BOLD
-                textSize = TypedValue.applyDimension(
-                    TypedValue.COMPLEX_UNIT_SP,
-                    WIDE_LABEL_SP,
-                    context.resources.displayMetrics,
-                )
+                textSize = context.resources.getDimension(R.dimen.widget_label_size)
             }
             return paint.measureText(text)
         }

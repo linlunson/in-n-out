@@ -10,6 +10,8 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.Typeface
@@ -126,22 +128,27 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             val tileW = (contentW - TILE_GAP_DP * density) / 2f
             val tileH = contentH
             val radiusPx = 16f * density
-            // Tailscale riding the tunnel: a rounded-square cut-out sits over
-            // the nine-dot icon and shows the wallpaper through the block.
+            // Tailscale riding the tunnel: the old frame's ring is cut through
+            // the accent block, so the wallpaper shows through the outline
+            // itself while the inside stays accent. 2x1 (icon only) gets a
+            // square around the nine dots; the wide rows wrap the icon and its
+            // label.
             val cut = tailscaleViaProxy && tailscale && geometry
             val merged = tailscaleViaProxy && tailscale && vpn
-            // The wide rows keep the cut-out inside the icon's own slot: the
-            // label starts 15dp right of the icon centre, so 26dp fits with a gap.
-            val holeSize = (if (small) 40f else 26f) * density
-            val holeRadius = 10f * density
-            val holeCx = holeCenterX(context, small, tileW, density)
-            val holeCy = tileH / 2f
+            val ringStroke = 2f * density
+            val groupW = 18f * density + 6f * density + labelWidthPx(context, density)
+            val ringW = if (small) 40f * density else groupW + 20f * density
+            val ringH = (if (small) 40f else 36f) * density
+            val ringRadius = (if (small) 10f else 12f) * density
+            val ringCx = tileW / 2f
+            val ringCy = tileH / 2f
 
             if (merged) {
                 val bmp = if (geometry) {
                     blockBitmap(
                         contentW.roundToInt(), contentH.roundToInt(), tileColor,
-                        radiusPx, holeCx, holeCy, holeSize, holeRadius,
+                        radiusPx, ringCx, ringCy, ringW, ringH, ringRadius,
+                            ringStroke,
                     )
                 } else {
                     null
@@ -158,7 +165,7 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             val tileBmp = if (cut && !merged) {
                 blockBitmap(
                     tileW.roundToInt(), tileH.roundToInt(), tileColor,
-                    radiusPx, holeCx, holeCy, holeSize, holeRadius,
+                    radiusPx, ringCx, ringCy, ringW, ringH, ringRadius, ringStroke,
                 )
             } else {
                 null
@@ -197,19 +204,9 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             return views
         }
 
-        /// The cut-out is centred on the nine-dot icon: the tile centre in the
-        /// icon-only layout, the icon centre of the centred icon+label group in
-        /// the wide layout.
-        private fun holeCenterX(
-            context: Context,
-            small: Boolean,
-            tileW: Float,
-            density: Float,
-        ): Float {
-            if (small) {
-                return tileW / 2f
-            }
-            val text = context.getString(R.string.widget_tailscale)
+        /// Width of the Tailscale label at the wide layout's 12sp bold, used
+        /// to size the tunnel ring around the icon and its text.
+        private fun labelWidthPx(context: Context, density: Float): Float {
             val paint = Paint().apply {
                 typeface = Typeface.DEFAULT_BOLD
                 textSize = TypedValue.applyDimension(
@@ -218,9 +215,7 @@ class InNOutWidgetProvider : AppWidgetProvider() {
                     context.resources.displayMetrics,
                 )
             }
-            val pad = 2f * density
-            val group = 18f * density + 6f * density + paint.measureText(text)
-            return pad + (tileW - 2 * pad - group) / 2f + 9f * density
+            return paint.measureText(context.getString(R.string.widget_tailscale))
         }
 
         private fun blockBitmap(
@@ -228,10 +223,12 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             height: Int,
             color: Int,
             radius: Float,
-            holeCx: Float,
-            holeCy: Float,
-            holeSize: Float,
-            holeRadius: Float,
+            ringCx: Float,
+            ringCy: Float,
+            ringW: Float,
+            ringH: Float,
+            ringRadius: Float,
+            ringStroke: Float,
         ): Bitmap? {
             if (width <= 0 || height <= 0) {
                 return null
@@ -243,13 +240,29 @@ class InNOutWidgetProvider : AppWidgetProvider() {
             canvas.drawRoundRect(
                 0f, 0f, width.toFloat(), height.toFloat(), radius, radius, paint,
             )
-            if (holeSize > 0f) {
+            if (ringW > 0f && ringH > 0f) {
+                // Even-odd: the band between the outer and inner rounded rects
+                // is cleared, leaving a hollow outline that shows the wallpaper.
+                val path = Path().apply {
+                    fillType = Path.FillType.EVEN_ODD
+                    val left = ringCx - ringW / 2f
+                    val top = ringCy - ringH / 2f
+                    val right = ringCx + ringW / 2f
+                    val bottom = ringCy + ringH / 2f
+                    addRoundRect(RectF(left, top, right, bottom), ringRadius, ringRadius, Path.Direction.CW)
+                    val innerRadius = maxOf(0f, ringRadius - ringStroke)
+                    addRoundRect(
+                        RectF(
+                            left + ringStroke, top + ringStroke,
+                            right - ringStroke, bottom - ringStroke,
+                        ),
+                        innerRadius,
+                        innerRadius,
+                        Path.Direction.CW,
+                    )
+                }
                 paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
-                val half = holeSize / 2f
-                canvas.drawRoundRect(
-                    holeCx - half, holeCy - half, holeCx + half, holeCy + half,
-                    holeRadius, holeRadius, paint,
-                )
+                canvas.drawPath(path, paint)
             }
             return bitmap
         }

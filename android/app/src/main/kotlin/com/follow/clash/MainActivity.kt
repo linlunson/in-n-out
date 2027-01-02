@@ -2,6 +2,7 @@ package com.follow.clash
 
 import com.follow.clash.plugins.AppPlugin
 import com.follow.clash.plugins.BatteryPlugin
+import com.follow.clash.plugins.LanPlugin
 import com.follow.clash.plugins.ServicePlugin
 import com.follow.clash.plugins.TilePlugin
 import com.follow.clash.plugins.WidgetPlugin
@@ -16,6 +17,7 @@ class MainActivity : FlutterActivity() {
         flutterEngine.plugins.add(ServicePlugin())
         flutterEngine.plugins.add(TilePlugin())
         flutterEngine.plugins.add(WidgetPlugin())
+        flutterEngine.plugins.add(LanPlugin())
         ServiceState.attachFlutterEngine(flutterEngine)
     }
 

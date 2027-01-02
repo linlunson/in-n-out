@@ -251,7 +251,14 @@ TailscaleProps tailscaleEffectiveProps(Ref ref) {
   if (routes.isEmpty) {
     return props;
   }
-  return props.copyWith(autoRoutes: routes);
+  // A tailnet subnet that overlaps this device's own LAN (a phone on
+  // 192.168.1.0/24, a tailnet announcing the same) must not be accepted: it
+  // would take the local network over.
+  final accepted = LocalLan.withoutLocalOverlap(routes);
+  if (accepted.isEmpty) {
+    return props;
+  }
+  return props.copyWith(autoRoutes: accepted);
 }
 
 /// Non-reactive twin of [tailscaleEffectiveProps] for action method bodies,
@@ -269,7 +276,14 @@ TailscaleProps tailscaleEffectivePropsNow(Ref ref) {
   if (routes.isEmpty) {
     return props;
   }
-  return props.copyWith(autoRoutes: routes);
+  // A tailnet subnet that overlaps this device's own LAN (a phone on
+  // 192.168.1.0/24, a tailnet announcing the same) must not be accepted: it
+  // would take the local network over.
+  final accepted = LocalLan.withoutLocalOverlap(routes);
+  if (accepted.isEmpty) {
+    return props;
+  }
+  return props.copyWith(autoRoutes: accepted);
 }
 
 /// Polls the in-process tsnet node over its LocalAPI announcement. The node
@@ -288,6 +302,7 @@ Stream<TailscaleNodeSnapshot?> tailscaleNodeSnapshot(Ref ref) async* {
   final disposed = Completer<void>();
   ref.onDispose(disposed.complete);
   while (!disposed.isCompleted) {
+    await LocalLan.refresh();
     yield parseTailscaleNodeSnapshot(await TailscaleLocalApi.status(stateDir));
     await Future.any([
       Future.delayed(const Duration(seconds: 30)),
@@ -297,7 +312,8 @@ Stream<TailscaleNodeSnapshot?> tailscaleNodeSnapshot(Ref ref) async* {
 }
 
 @Riverpod(keepAlive: true)
-Future<List<String>> vpnRouteAddress(Ref ref) {
+Future<List<String>> vpnRouteAddress(Ref ref) async {
+  await LocalLan.refresh();
   final routes = ref.watch(
     patchClashConfigProvider.select(
       (state) => Tun(
